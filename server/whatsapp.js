@@ -156,13 +156,25 @@ async function evaluateAndNotify(reading, settings, { force = false } = {}) {
     });
   }
 
-  if (reading.turbidity > settings.turbidity_max) {
-    alerts.push({
-      key: 'turbidity_high',
-      parameter: 'Turbidity (Kekeruhan)',
-      value: `${reading.turbidity} NTU`,
-      conditionText: `Kekeruhan air melebihi batas aman (> ${settings.turbidity_max} NTU)`,
-    });
+  const minLevel = Number(settings.water_level_min ?? 50);
+  const maxLevel = Number(settings.water_level_max ?? 85);
+
+  if (typeof reading.waterLevel === 'number') {
+    if (reading.waterLevel < minLevel) {
+      alerts.push({
+        key: 'water_level_low',
+        parameter: 'Ketinggian Air (HC-SR04)',
+        value: `${reading.waterLevel} cm`,
+        conditionText: `Air kolam terlalu surut / di bawah batas minimum (< ${minLevel} cm)`,
+      });
+    } else if (reading.waterLevel > maxLevel) {
+      alerts.push({
+        key: 'water_level_high',
+        parameter: 'Ketinggian Air (HC-SR04)',
+        value: `${reading.waterLevel} cm`,
+        conditionText: `Air kolam terlalu tinggi / berisiko meluap (> ${maxLevel} cm)`,
+      });
+    }
   }
 
   const triggered = [];

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Thermometer, Waves, Clock, Activity } from 'lucide-react';
-import { PhDropletIcon, OrangeFlaskIcon } from '../components/Icons';
+import { PhDropletIcon, WaterLevelOrangeIcon } from '../components/Icons';
 import { SingleSensorChart } from '../components/SensorCharts';
 import { formatUptime } from '../hooks/useBioflokData';
 
@@ -109,27 +109,27 @@ export default function MonitoringPage({ state, history, range, onRangeChange })
             />
           </div>
 
-          {/* 3. Turbidity (NTU) */}
+          {/* 3. Ketinggian Air (cm) - HC-SR04 */}
           <div className="rounded-2xl bg-[#fffaf4] border border-[#fde4c8] p-4 flex flex-col justify-between">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-11 h-11 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center shrink-0">
-                <OrangeFlaskIcon className="w-8 h-8" />
+                <WaterLevelOrangeIcon className="w-8 h-8" />
               </div>
               <div>
-                <div className="text-[12.5px] font-semibold text-[#475569]">Turbidity (NTU)</div>
+                <div className="text-[12.5px] font-semibold text-[#475569]">Ketinggian Air (cm)</div>
                 <div className="text-[24px] font-extrabold text-[#0f2755] leading-tight">
-                  {Math.round(latest.turbidity)} NTU
+                  {Number(latest.waterLevel).toFixed(1)} cm
                 </div>
               </div>
             </div>
             <SingleSensorChart
               history={history}
-              dataKey="turbidity"
-              label="Turbidity (NTU)"
+              dataKey="waterLevel"
+              label="Ketinggian Air (cm)"
               color="#f59e0b"
               fillRgba="rgba(245, 158, 11, 0.18)"
-              minY={25}
-              maxY={75}
+              minY={0}
+              maxY={100}
               stepSize={25}
               height={185}
             />

@@ -42,7 +42,8 @@ export default function PengaturanPage({ showToast, onRefreshState }) {
     tempMax: 32.0,
     phMin: 6.5,
     phMax: 8.0,
-    turbidityMax: 60.0,
+    waterLevelMin: 50.0,
+    waterLevelMax: 85.0,
     deviceName: 'Smart Bioflok ESP32',
     firmwareVersion: 'v1.0.0',
     ipAddress: '192.168.1.100',
@@ -90,7 +91,8 @@ export default function PengaturanPage({ showToast, onRefreshState }) {
           tempMax: form.tempMax,
           phMin: form.phMin,
           phMax: form.phMax,
-          turbidityMax: form.turbidityMax,
+          waterLevelMin: form.waterLevelMin,
+          waterLevelMax: form.waterLevelMax,
           simulationMode: form.simulationMode,
         }),
       });
@@ -299,22 +301,33 @@ export default function PengaturanPage({ showToast, onRefreshState }) {
                 </div>
               </div>
 
-              {/* Turbidity */}
+              {/* Ketinggian Air (HC-SR04) */}
               <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-2.5">
                 <label className="sm:col-span-3 text-[13px] font-semibold text-[#334155]">
-                  Turbidity:
+                  Tinggi Air (cm):
                 </label>
-                <div className="sm:col-span-9">
-                  <div className="flex items-center rounded-xl border border-[#d4e3f6] bg-white px-3 py-1.5 text-[13px] max-w-[220px]">
+                <div className="sm:col-span-9 grid grid-cols-2 gap-2.5">
+                  <div className="flex items-center rounded-xl border border-[#d4e3f6] bg-white px-3 py-1.5 text-[13px]">
+                    <span className="text-[#64748b] mr-2">&lt;</span>
+                    <input
+                      type="number"
+                      step="1"
+                      value={form.waterLevelMin}
+                      onChange={(e) => setForm({ ...form, waterLevelMin: Number(e.target.value) })}
+                      className="w-full font-semibold text-[#0f2755] focus:outline-none"
+                    />
+                    <span className="text-[#64748b] ml-1">cm</span>
+                  </div>
+                  <div className="flex items-center rounded-xl border border-[#d4e3f6] bg-white px-3 py-1.5 text-[13px]">
                     <span className="text-[#64748b] mr-2">&gt;</span>
                     <input
                       type="number"
                       step="1"
-                      value={form.turbidityMax}
-                      onChange={(e) => setForm({ ...form, turbidityMax: Number(e.target.value) })}
+                      value={form.waterLevelMax}
+                      onChange={(e) => setForm({ ...form, waterLevelMax: Number(e.target.value) })}
                       className="w-full font-semibold text-[#0f2755] focus:outline-none"
                     />
-                    <span className="text-[#64748b] ml-1">NTU</span>
+                    <span className="text-[#64748b] ml-1">cm</span>
                   </div>
                 </div>
               </div>

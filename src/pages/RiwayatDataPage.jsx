@@ -61,13 +61,13 @@ export default function RiwayatDataPage({ showToast }) {
           new Date(r.recordedAt).toLocaleString('id-ID'),
           `${Number(r.temperature).toFixed(1)} °C`,
           Number(r.ph).toFixed(1),
-          `${Math.round(r.turbidity)} NTU`,
+          `${Number(r.waterLevel).toFixed(1)} cm`,
           r.source === 'esp32' ? 'ESP32' : 'Simulasi',
         ]);
 
       autoTable(doc, {
         startY: 36,
-        head: [['No', 'Waktu Pengambilan', 'Suhu Air', 'pH Air', 'Turbidity', 'Sumber']],
+        head: [['No', 'Waktu Pengambilan', 'Suhu Air', 'pH Air', 'Ketinggian Air', 'Sumber']],
         body: tableRows,
         theme: 'grid',
         headStyles: { fillColor: [22, 119, 255], textColor: 255, fontStyle: 'bold' },
@@ -149,7 +149,7 @@ export default function RiwayatDataPage({ showToast }) {
         {/* Top Split Matching Image 1: Combined Chart (Left) + Data Table (Right) */}
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
           <div className="xl:col-span-7 rounded-2xl bg-[#fbfdff] border border-[#e2ecf8] p-4">
-            <CombinedSensorChart history={records} height={275} maxY={75} />
+            <CombinedSensorChart history={records} height={275} maxY={100} />
           </div>
 
           <div className="xl:col-span-5 rounded-2xl bg-white border border-[#e2ecf8] overflow-hidden flex flex-col">
@@ -160,7 +160,7 @@ export default function RiwayatDataPage({ showToast }) {
                     <th className="py-2.5 px-3 font-bold">Waktu</th>
                     <th className="py-2.5 px-2 font-bold text-center">Suhu (°C)</th>
                     <th className="py-2.5 px-2 font-bold text-center">pH</th>
-                    <th className="py-2.5 px-2 font-bold text-center">Turbidity (NTU)</th>
+                    <th className="py-2.5 px-2 font-bold text-center">Tinggi Air (cm)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#eef3fa]">
@@ -183,7 +183,7 @@ export default function RiwayatDataPage({ showToast }) {
                           {Number(row.ph).toFixed(1)}
                         </td>
                         <td className="py-2 px-2 text-center font-semibold text-[#0f2755]">
-                          {Math.round(row.turbidity)}
+                          {Number(row.waterLevel).toFixed(1)}
                         </td>
                       </tr>
                     ))
@@ -193,12 +193,12 @@ export default function RiwayatDataPage({ showToast }) {
             </div>
             <div className="px-3.5 py-2 bg-[#f8fbff] border-t border-[#e8f0fa] text-[11.5px] text-[#64748b] flex items-center justify-between">
               <span>Menampilkan {Math.min(displayTable.length, 80)} dari {records.length} data</span>
-              <span>Tersimpan di SQLite</span>
+              <span>Firebase &amp; SQLite</span>
             </div>
           </div>
         </div>
 
-        {/* 3 Separate Historical Sensor Charts (Section 7 requirement) */}
+        {/* 3 Separate Historical Sensor Charts */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pt-1">
           <div className="rounded-2xl bg-[#f7fbff] border border-[#dceafa] p-4">
             <h3 className="text-[13.5px] font-bold text-[#0f2755] mb-2">Grafik Histori Suhu (°C)</h3>
@@ -231,15 +231,15 @@ export default function RiwayatDataPage({ showToast }) {
           </div>
 
           <div className="rounded-2xl bg-[#fffaf4] border border-[#fde4c8] p-4">
-            <h3 className="text-[13.5px] font-bold text-[#0f2755] mb-2">Grafik Histori Turbidity (NTU)</h3>
+            <h3 className="text-[13.5px] font-bold text-[#0f2755] mb-2">Grafik Histori Ketinggian Air (cm)</h3>
             <SingleSensorChart
               history={records}
-              dataKey="turbidity"
-              label="Histori Turbidity (NTU)"
+              dataKey="waterLevel"
+              label="Histori Ketinggian Air (cm)"
               color="#f59e0b"
               fillRgba="rgba(245, 158, 11, 0.16)"
-              minY={25}
-              maxY={75}
+              minY={0}
+              maxY={100}
               stepSize={25}
               height={155}
             />

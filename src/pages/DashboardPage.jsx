@@ -17,8 +17,8 @@ import {
 import {
   WaterDropletIcon,
   PhDropletIcon,
-  TurbidityBeakerIcon,
-  OrangeFlaskIcon,
+  WaterLevelPurpleIcon,
+  WaterLevelOrangeIcon,
   WifiSignalIcon,
   DrainPumpIcon,
   FillPumpIcon,
@@ -49,7 +49,8 @@ export default function DashboardPage({
 
   const tempSpark = history.slice(-12).map((h) => h.temperature);
   const phSpark = history.slice(-12).map((h) => h.ph);
-  const turbSpark = history.slice(-12).map((h) => h.turbidity);
+  const levelSpark = history.slice(-12).map((h) => h.waterLevel);
+  const levelDelta = deltas?.waterLevel ?? 0;
 
   const isOnline = connection?.online ?? true;
   const isNormal = condition?.status === 'Normal';
@@ -104,28 +105,28 @@ export default function DashboardPage({
           <SparklineSvg data={phSpark} color="#22c55e" className="w-16 h-9 shrink-0" />
         </div>
 
-        {/* Card 3: Turbidity */}
+        {/* Card 3: Ketinggian Air (HC-SR04) */}
         <div className="card-turbidity rounded-[14px] px-4 py-3.5 shadow-card flex items-center justify-between gap-2 transition-shadow hover:shadow-card-hover">
           <div className="flex items-center gap-3 min-w-0">
-            <TurbidityBeakerIcon className="w-11 h-11 shrink-0 drop-shadow-xs" />
+            <WaterLevelPurpleIcon className="w-11 h-11 shrink-0 drop-shadow-xs" />
             <div className="min-w-0">
-              <div className="text-[12.5px] font-semibold text-[#4c348c]">Turbidity</div>
+              <div className="text-[12.5px] font-semibold text-[#4c348c]">Ketinggian Air</div>
               <div className="text-[23px] font-extrabold text-[#0f2755] leading-tight tracking-tight">
-                {Math.round(latest.turbidity)} NTU
+                {Number(latest.waterLevel).toFixed(1)} cm
               </div>
               <div
                 className={`text-[11.5px] font-semibold mt-0.5 flex items-center gap-1 ${
-                  deltas.turbidity <= 0 ? 'text-blue-600' : 'text-amber-600'
+                  levelDelta >= 0 ? 'text-emerald-600' : 'text-blue-600'
                 }`}
               >
-                <span>{deltas.turbidity <= 0 ? '▼' : '▲'}</span>
+                <span>{levelDelta >= 0 ? '▲' : '▼'}</span>
                 <span>
-                  {deltas.turbidity > 0 ? `+${deltas.turbidity.toFixed(1)}` : deltas.turbidity.toFixed(1)}
+                  {levelDelta >= 0 ? `+${levelDelta.toFixed(1)}` : levelDelta.toFixed(1)} cm
                 </span>
               </div>
             </div>
           </div>
-          <SparklineSvg data={turbSpark} color="#7c3aed" className="w-16 h-9 shrink-0" />
+          <SparklineSvg data={levelSpark} color="#7c3aed" className="w-16 h-9 shrink-0" />
         </div>
 
         {/* Card 4: Status Koneksi */}
@@ -371,12 +372,12 @@ export default function DashboardPage({
               </div>
             </div>
 
-            {/* Turbidity mini card */}
+            {/* Ketinggian Air mini card */}
             <div className="rounded-xl bg-[#fff7ed] border border-[#fed7aa] p-3 flex flex-col items-center justify-center text-center">
-              <OrangeFlaskIcon className="w-9 h-9 mb-1.5" />
-              <div className="text-[12px] font-semibold text-[#c2410c]">Turbidity</div>
+              <WaterLevelOrangeIcon className="w-9 h-9 mb-1.5" />
+              <div className="text-[12px] font-semibold text-[#c2410c]">Tinggi Air</div>
               <div className="text-[17px] font-extrabold text-[#0f2755] mt-0.5 leading-tight">
-                {Math.round(latest.turbidity)} NTU
+                {Number(latest.waterLevel).toFixed(1)} cm
               </div>
             </div>
           </div>
@@ -406,7 +407,7 @@ export default function DashboardPage({
                   <th className="py-1.5 px-2 font-semibold">Waktu</th>
                   <th className="py-1.5 px-2 font-semibold text-center">Suhu (°C)</th>
                   <th className="py-1.5 px-2 font-semibold text-center">pH</th>
-                  <th className="py-1.5 px-2 font-semibold text-center">Turbidity (NTU)</th>
+                  <th className="py-1.5 px-2 font-semibold text-center">Tinggi Air (cm)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#eef3fa]">
@@ -422,7 +423,7 @@ export default function DashboardPage({
                       {Number(row.ph).toFixed(1)}
                     </td>
                     <td className="py-1.5 px-2 text-center font-semibold text-[#0f2755]">
-                      {Math.round(row.turbidity)}
+                      {Number(row.waterLevel).toFixed(1)}
                     </td>
                   </tr>
                 ))}

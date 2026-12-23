@@ -147,6 +147,51 @@ export function OrangeFlaskIcon({ className = 'w-9 h-9' }) {
   );
 }
 
+export function WaterLevelPurpleIcon({ className = 'w-11 h-11' }) {
+  return (
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+      <defs>
+        <linearGradient id="levelPurpleGrad" x1="12" y1="18" x2="36" y2="42" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#a78bfa" />
+          <stop offset="1" stopColor="#6d28d9" />
+        </linearGradient>
+      </defs>
+      {/* Ultrasonic sensor module bar on top */}
+      <rect x="13" y="6" width="22" height="6" rx="2.5" fill="#7c3aed" />
+      <circle cx="19" cy="9" r="1.7" fill="#ede9fe" />
+      <circle cx="29" cy="9" r="1.7" fill="#ede9fe" />
+      {/* Tank frame */}
+      <rect x="12" y="14" width="24" height="27" rx="4" fill="#ede9fe" stroke="#8b5cf6" strokeWidth="1.6" />
+      {/* Water fill */}
+      <path
+        d="M13 24C16.5 22.5 20 25.5 24 24C28 22.5 31.5 24 35 24V37C35 38.6569 33.6569 40 32 40H16C14.3431 40 13 38.6569 13 37V24Z"
+        fill="url(#levelPurpleGrad)"
+      />
+      {/* Ruler tick marks */}
+      <line x1="15" y1="19" x2="20" y2="19" stroke="#7c3aed" strokeWidth="1.6" strokeLinecap="round" />
+      <line x1="15" y1="28" x2="20" y2="28" stroke="#ede9fe" strokeWidth="1.6" strokeLinecap="round" />
+      <line x1="15" y1="34" x2="22" y2="34" stroke="#ede9fe" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function WaterLevelOrangeIcon({ className = 'w-9 h-9' }) {
+  return (
+    <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+      <rect x="11" y="6" width="22" height="5.5" rx="2" fill="#ea580c" />
+      <circle cx="17" cy="8.7" r="1.4" fill="#ffedd5" />
+      <circle cx="27" cy="8.7" r="1.4" fill="#ffedd5" />
+      <rect x="10" y="13.5" width="24" height="24.5" rx="4" fill="#ffedd5" stroke="#f97316" strokeWidth="1.7" />
+      <path
+        d="M11 23.5C14.5 22 18 25 22 23.5C26 22 29.5 23.5 33 23.5V34.5C33 35.8807 31.8807 37 30.5 37H13.5C12.1193 37 11 35.8807 11 34.5V23.5Z"
+        fill="#f97316"
+      />
+      <line x1="13.5" y1="28" x2="18.5" y2="28" stroke="#ffedd5" strokeWidth="1.6" strokeLinecap="round" />
+      <line x1="13.5" y1="32.5" x2="20.5" y2="32.5" stroke="#ffedd5" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function WifiSignalIcon({ online = true, className = 'w-11 h-11' }) {
   const color = online ? '#14b8a6' : '#ef4444';
   const light = online ? '#2dd4bf' : '#f87171';

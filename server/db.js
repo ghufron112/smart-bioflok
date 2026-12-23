@@ -39,6 +39,8 @@ db.exec(`
     ph_min REAL NOT NULL DEFAULT 6.5,
     ph_max REAL NOT NULL DEFAULT 8.0,
     turbidity_max REAL NOT NULL DEFAULT 60.0,
+    water_level_min REAL NOT NULL DEFAULT 50.0,
+    water_level_max REAL NOT NULL DEFAULT 85.0,
     device_name TEXT NOT NULL DEFAULT 'Smart Bioflok ESP32',
     firmware_version TEXT NOT NULL DEFAULT 'v1.0.0',
     ip_address TEXT NOT NULL DEFAULT '192.168.1.100',
@@ -77,6 +79,12 @@ if (!settingsColumns.includes('firebase_database_url')) {
 }
 if (!settingsColumns.includes('firebase_auth_secret')) {
   db.exec("ALTER TABLE settings ADD COLUMN firebase_auth_secret TEXT NOT NULL DEFAULT ''");
+}
+if (!settingsColumns.includes('water_level_min')) {
+  db.exec('ALTER TABLE settings ADD COLUMN water_level_min REAL NOT NULL DEFAULT 50.0');
+}
+if (!settingsColumns.includes('water_level_max')) {
+  db.exec('ALTER TABLE settings ADD COLUMN water_level_max REAL NOT NULL DEFAULT 85.0');
 }
 
 // Seed default settings if empty

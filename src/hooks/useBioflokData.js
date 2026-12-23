@@ -10,7 +10,7 @@ const DEFAULT_STATE = {
     recordedAt: new Date().toISOString(),
     source: 'simulation',
   },
-  deltas: { temperature: 0.2, ph: 0.1, turbidity: -1.0 },
+  deltas: { temperature: 0.2, ph: 0.1, waterLevel: 0.5, turbidity: -1.0 },
   connection: {
     online: true,
     esp32Connected: false,

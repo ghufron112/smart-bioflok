@@ -34,7 +34,7 @@ function downsample(data, maxPoints = 14) {
   return result;
 }
 
-export function CombinedSensorChart({ history = [], height = 220, maxY = 55 }) {
+export function CombinedSensorChart({ history = [], height = 220, maxY = 100 }) {
   const sampled = useMemo(() => downsample(history, 10), [history]);
 
   const chartData = useMemo(() => {
@@ -43,8 +43,8 @@ export function CombinedSensorChart({ history = [], height = 220, maxY = 55 }) {
       labels,
       datasets: [
         {
-          label: 'Turbidity (NTU)',
-          data: sampled.map((d) => d.turbidity),
+          label: 'Ketinggian Air (cm)',
+          data: sampled.map((d) => d.waterLevel),
           borderColor: '#f59e0b',
           backgroundColor: (ctx) => {
             const chart = ctx.chart;
@@ -156,7 +156,7 @@ export function CombinedSensorChart({ history = [], height = 220, maxY = 55 }) {
           },
           border: { display: false },
           ticks: {
-            stepSize: 10,
+            stepSize: 20,
             color: '#64748b',
             font: { size: 11, family: 'Plus Jakarta Sans, sans-serif' },
             padding: 8,
@@ -181,7 +181,7 @@ export function CombinedSensorChart({ history = [], height = 220, maxY = 55 }) {
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-[#f59e0b]" />
-          <span>Turbidity (NTU)</span>
+          <span>Ketinggian Air (cm)</span>
         </div>
       </div>
 

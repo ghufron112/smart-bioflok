@@ -1,5 +1,5 @@
 import React from 'react';
-import { Info, Cpu, Thermometer, Droplets, FlaskConical, ShieldCheck, Code2, UserCheck } from 'lucide-react';
+import { Info, Cpu, Thermometer, Droplets, Waves, ShieldCheck, Code2, UserCheck } from 'lucide-react';
 import { BioflokLogo } from '../components/Icons';
 
 export default function TentangPage() {
@@ -19,7 +19,7 @@ export default function TentangPage() {
               Monitoring &amp; Kontrol Sistem Budidaya Ikan Berbasis Internet of Things
             </p>
             <p className="text-[13px] text-[#475569] mt-1.5 leading-relaxed max-w-3xl">
-              Smart Bioflok IoT adalah aplikasi web dashboard untuk memantau kualitas air kolam bioflok secara real-time (suhu air, pH air, dan kekeruhan/turbidity) serta mengendalikan pompa pengurasan dan pengisian secara manual melalui mikrokontroler ESP32 dengan pengaman interlock.
+              Smart Bioflok IoT adalah aplikasi web dashboard untuk memantau kualitas dan ketinggian air kolam bioflok secara real-time (suhu air, pH air, dan ketinggian air via sensor ultrasonik HC-SR04) serta mengendalikan pompa pengurasan dan pengisian secara manual melalui mikrokontroler ESP32 dengan pengaman interlock.
             </p>
           </div>
         </div>
@@ -34,7 +34,7 @@ export default function TentangPage() {
             <ul className="space-y-2 text-[13px] text-[#334155] list-disc pl-5 leading-relaxed">
               <li>Mempermudah pembudidaya ikan memantau parameter kualitas air kolam bioflok secara real-time melalui perangkat laptop, tablet, maupun smartphone.</li>
               <li>Menyediakan pencatatan histori kualitas air secara terstruktur dengan fitur filter tanggal dan ekspor laporan PDF.</li>
-              <li>Memberikan peringatan dini via WhatsApp ketika suhu, pH, atau turbidity melewati batas aman.</li>
+              <li>Memberikan peringatan dini via WhatsApp ketika suhu, pH, atau ketinggian air melewati batas aman.</li>
               <li>Menyediakan kendali pompa pengurasan dan pengisian secara <strong>manual</strong> yang dilengkapi sistem <strong>interlock</strong> guna mencegah konflik kerja pompa.</li>
             </ul>
           </div>
@@ -93,11 +93,11 @@ export default function TentangPage() {
 
             <div className="card-turbidity rounded-2xl p-4 space-y-1.5">
               <div className="flex items-center gap-2 font-bold text-[#0f2755] text-[14px]">
-                <FlaskConical className="w-4.5 h-4.5 text-violet-600" />
-                <span>Sensor Turbidity (NTU)</span>
+                <Waves className="w-4.5 h-4.5 text-violet-600" />
+                <span>Sensor Ultrasonik HC-SR04</span>
               </div>
               <p className="text-[12.5px] text-[#334155] leading-relaxed">
-                Mendeteksi tingkat kekeruhan air dalam satuan Nephelometric Turbidity Units (NTU) guna memantau kepadatan bioflok dan kejernihan air.
+                Mengukur ketinggian permukaan air kolam dalam satuan sentimeter (cm) secara non-kontak menggunakan gelombang ultrasonik untuk membantu kontrol pompa pengurasan dan pengisian.
               </p>
             </div>
           </div>
@@ -113,7 +113,7 @@ export default function TentangPage() {
             <div className="text-[12.5px] space-y-2 font-mono bg-[#0b2458] text-blue-100 rounded-xl p-3.5 overflow-x-auto">
               <div><span className="text-orange-400">FIREBASE</span> /bioflok/latest &amp; /bioflok/history</div>
               <div className="text-blue-300/90 text-[11.5px]">
-                {'{ "temperature": 28.5, "ph": 7.2, "turbidity": 45, "source": "esp32" }'}
+                {'{ "temperature": 28.5, "ph": 7.2, "waterLevel": 70.0, "source": "esp32" }'}
               </div>
               <div className="pt-1"><span className="text-sky-400">FIREBASE</span> /bioflok/pumps (Manual + Interlock)</div>
               <div className="text-blue-300/90 text-[11.5px]">

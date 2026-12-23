@@ -1,6 +1,6 @@
 /*
  * Smart Bioflok IoT - Firmware ESP32 (Terintegrasi Firebase Realtime Database)
- * Sensor   : DHT22 (Suhu), pH Air (Analog), Turbidity (Analog)
+ * Sensor   : DHT22 (Suhu), pH Air (Analog), Ultrasonik HC-SR04 (Ketinggian Air cm)
  * Aktuator : Relay 2-Channel (Pompa Pengurasan & Pompa Pengisian) - MANUAL + INTERLOCK
  * Database : Firebase Realtime Database
  */
@@ -20,11 +20,16 @@ const char* FIREBASE_DB_URL = "https://smartbioflok-default-rtdb.asia-southeast1
 // Opsional: isi Database Secret jika Rules Firebase membutuhkan auth, atau kosongkan "" untuk Test Mode
 const char* FIREBASE_AUTH   = "";
 
+// ==================== KONFIGURASI KOLAM (HC-SR04) ====================
+// Jarak pemasangan sensor HC-SR04 dari dasar kolam (cm) — sesuaikan dengan kolam Anda
+const float SENSOR_HEIGHT_CM = 100.0;
+
 // ==================== PIN HARDWARE ESP32 ====================
 #define DHT_PIN         4
 #define DHT_TYPE        DHT22
 #define PH_PIN          34
-#define TURBIDITY_PIN   35
+#define TRIG_PIN        5   // HC-SR04 TRIG
+#define ECHO_PIN        18  // HC-SR04 ECHO (gunakan voltage divider 5V -> 3.3V pada pin ECHO)
 
 #define RELAY_DRAIN_PIN 26  // Pompa Pengurasan (Active LOW relay module)
 #define RELAY_FILL_PIN  27  // Pompa Pengisian (Active LOW relay module)
@@ -66,12 +71,34 @@ float readPhSensor() {
   return constrain(phValue, 0.0, 14.0);
 }
 
-float readTurbiditySensor() {
-  int raw = analogRead(TURBIDITY_PIN);
-  float voltage = raw * (3.3 / 4095.0);
-  // Konversi sederhana tegangan ke NTU (sesuaikan kurva kalibrasi sensor Anda)
-  float ntu = map(constrain((int)(voltage * 100), 50, 300), 300, 50, 5, 100);
-  return max(0.0f, ntu);
+float readWaterLevelCm() {
+  // Ambil rata-rata 5 pembacaan HC-SR04 agar stabil terhadap riak air
+  float totalDistance = 0;
+  int validCount = 0;
+
+  for (int i = 0; i < 5; i++) {
+    digitalWrite(TRIG_PIN, LOW);
+    delayMicroseconds(2);
+    digitalWrite(TRIG_PIN, HIGH);
+    delayMicroseconds(10);
+    digitalWrite(TRIG_PIN, LOW);
+
+    long duration = pulseIn(ECHO_PIN, HIGH, 30000); // timeout 30 ms (~5 m)
+    if (duration > 0) {
+      float distanceCm = (duration * 0.0343) / 2.0;
+      totalDistance += distanceCm;
+      validCount++;
+    }
+    delay(40);
+  }
+
+  if (validCount == 0) {
+    return 0.0; // Sensor tidak mendeteksi pantulan
+  }
+
+  float avgDistance = totalDistance / validCount;
+  float waterLevel = SENSOR_HEIGHT_CM - avgDistance;
+  return constrain(waterLevel, 0.0, SENSOR_HEIGHT_CM);
 }
 
 void sendTelemetryToFirebase() {
@@ -80,16 +107,15 @@ void sendTelemetryToFirebase() {
   float temperature = dht.readTemperature();
   if (isnan(temperature)) temperature = 28.5;
   float ph = readPhSensor();
-  float turbidity = readTurbiditySensor();
+  float waterLevel = readWaterLevelCm();
 
   StaticJsonDocument<320> doc;
   doc["temperature"]     = round(temperature * 10.0) / 10.0;
   doc["ph"]              = round(ph * 100.0) / 100.0;
-  doc["turbidity"]       = round(turbidity * 10.0) / 10.0;
+  doc["waterLevel"]      = round(waterLevel * 10.0) / 10.0;
   doc["roomTemp"]        = round((temperature + 1.2) * 10.0) / 10.0;
-  doc["waterLevel"]      = 70.0;
   doc["ipAddress"]       = WiFi.localIP().toString();
-  doc["firmwareVersion"] = "v1.0.0";
+  doc["firmwareVersion"] = "v1.1.0";
   doc["deviceName"]      = "Smart Bioflok ESP32";
   doc["source"]          = "esp32";
   doc["timestamp"]       = millis();
@@ -134,6 +160,9 @@ void pollPumpCommandsFromFirebase() {
 void setup() {
   Serial.begin(115200);
   dht.begin();
+
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
 
   pinMode(RELAY_DRAIN_PIN, OUTPUT);
   pinMode(RELAY_FILL_PIN, OUTPUT);

@@ -103,19 +103,22 @@ function getPumpState() {
 
 function computeWaterCondition(latest, settings) {
   if (!latest) {
-    return { status: 'Normal', message: 'Sistem bekerja dengan normal. Kualitas air dalam batas aman.', issues: [] };
+    return { status: 'Normal', message: 'Sistem bekerja dengan normal. Kualitas dan ketinggian air dalam batas aman.', issues: [] };
   }
   const issues = [];
+  const minLevel = Number(settings.water_level_min ?? 50);
+  const maxLevel = Number(settings.water_level_max ?? 85);
   if (latest.temperature > settings.temp_max) issues.push(`Suhu tinggi (${latest.temperature} °C)`);
   if (latest.temperature < settings.temp_min) issues.push(`Suhu rendah (${latest.temperature} °C)`);
   if (latest.ph < settings.ph_min) issues.push(`pH rendah (${latest.ph})`);
   if (latest.ph > settings.ph_max) issues.push(`pH tinggi (${latest.ph})`);
-  if (latest.turbidity > settings.turbidity_max) issues.push(`Turbidity tinggi (${latest.turbidity} NTU)`);
+  if (latest.water_level < minLevel) issues.push(`Ketinggian air rendah (${latest.water_level} cm)`);
+  if (latest.water_level > maxLevel) issues.push(`Ketinggian air tinggi (${latest.water_level} cm)`);
 
   if (issues.length === 0) {
     return {
       status: 'Normal',
-      message: 'Sistem bekerja dengan normal. Kualitas air dalam batas aman.',
+      message: 'Sistem bekerja dengan normal. Kualitas dan ketinggian air dalam batas aman.',
       issues: [],
     };
   }
@@ -128,7 +131,7 @@ function computeWaterCondition(latest, settings) {
   }
   return {
     status: 'Kritis',
-    message: `Kualitas air melewati batas aman: ${issues.join(', ')}. Segera periksa sistem bioflok!`,
+    message: `Kondisi kolam melewati batas aman: ${issues.join(', ')}. Segera periksa sistem bioflok!`,
     issues,
   };
 }
@@ -173,6 +176,7 @@ function getDashboardState() {
     deltas: {
       temperature: Number((latest.temperature - previous.temperature).toFixed(1)),
       ph: Number((latest.ph - previous.ph).toFixed(1)),
+      waterLevel: Number((latest.water_level - previous.water_level).toFixed(1)),
       turbidity: Number((latest.turbidity - previous.turbidity).toFixed(1)),
     },
     connection: {
@@ -192,6 +196,7 @@ function getDashboardState() {
       recordedAt: r.recorded_at,
       temperature: Number(r.temperature),
       ph: Number(r.ph),
+      waterLevel: Number(r.water_level),
       turbidity: Number(r.turbidity),
       source: r.source,
     })),
@@ -328,14 +333,14 @@ app.post('/api/pumps', (req, res) => {
   });
 });
 
-// 4. ESP32 IoT Telemetry Endpoint (Real hardware integration)
+// 4. ESP32 IoT Telemetry Endpoint (Real hardware integration: DHT22 + pH + HC-SR04)
 app.post('/api/iot/telemetry', async (req, res) => {
   const {
     temperature,
     ph,
-    turbidity,
+    waterLevel,
+    turbidity = 0,
     roomTemp = 30.0,
-    waterLevel = 70.0,
     ipAddress,
     firmwareVersion,
     deviceName,
@@ -344,10 +349,10 @@ app.post('/api/iot/telemetry', async (req, res) => {
   if (
     typeof temperature !== 'number' ||
     typeof ph !== 'number' ||
-    typeof turbidity !== 'number'
+    typeof waterLevel !== 'number'
   ) {
     return res.status(400).json({
-      error: 'Data sensor tidak valid. Wajib menyertakan numeric temperature, ph, dan turbidity.',
+      error: 'Data sensor tidak valid. Wajib menyertakan numeric temperature, ph, dan waterLevel (cm).',
     });
   }
 
@@ -362,9 +367,9 @@ app.post('/api/iot/telemetry', async (req, res) => {
     nowIso,
     Number(temperature.toFixed(1)),
     Number(ph.toFixed(2)),
-    Number(turbidity.toFixed(1)),
+    Number(Number(turbidity).toFixed(1)),
     Number(Number(roomTemp).toFixed(1)),
-    Number(Number(waterLevel).toFixed(1))
+    Number(waterLevel.toFixed(1))
   );
 
   // Update ESP32 metadata and automatically exit simulation mode when real hardware reports
@@ -381,7 +386,7 @@ app.post('/api/iot/telemetry', async (req, res) => {
 
   const settings = getSettings();
   const alertsTriggered = await evaluateAndNotify(
-    { temperature, ph, turbidity },
+    { temperature, ph, waterLevel },
     settings
   );
 
@@ -417,7 +422,8 @@ app.get('/api/settings', (_req, res) => {
     tempMax: Number(s.temp_max),
     phMin: Number(s.ph_min),
     phMax: Number(s.ph_max),
-    turbidityMax: Number(s.turbidity_max),
+    waterLevelMin: Number(s.water_level_min ?? 50),
+    waterLevelMax: Number(s.water_level_max ?? 85),
     deviceName: s.device_name,
     firmwareVersion: s.firmware_version,
     ipAddress: s.ip_address,
@@ -445,7 +451,8 @@ app.put('/api/settings', (req, res) => {
       temp_max = ?,
       ph_min = ?,
       ph_max = ?,
-      turbidity_max = ?,
+      water_level_min = ?,
+      water_level_max = ?,
       device_name = ?,
       firmware_version = ?,
       ip_address = ?,
@@ -465,7 +472,8 @@ app.put('/api/settings', (req, res) => {
     b.tempMax !== undefined ? Number(b.tempMax) : current.temp_max,
     b.phMin !== undefined ? Number(b.phMin) : current.ph_min,
     b.phMax !== undefined ? Number(b.phMax) : current.ph_max,
-    b.turbidityMax !== undefined ? Number(b.turbidityMax) : current.turbidity_max,
+    b.waterLevelMin !== undefined ? Number(b.waterLevelMin) : (current.water_level_min ?? 50),
+    b.waterLevelMax !== undefined ? Number(b.waterLevelMax) : (current.water_level_max ?? 85),
     b.deviceName ?? current.device_name,
     b.firmwareVersion ?? current.firmware_version,
     b.ipAddress ?? current.ip_address,
@@ -546,8 +554,9 @@ setInterval(async () => {
 
     const temperature = Number(remote.temperature);
     const ph = Number(remote.ph);
-    const turbidity = Number(remote.turbidity);
-    if (Number.isNaN(temperature) || Number.isNaN(ph) || Number.isNaN(turbidity)) return;
+    const waterLevel = Number(remote.waterLevel ?? 70);
+    const turbidity = Number(remote.turbidity ?? 0);
+    if (Number.isNaN(temperature) || Number.isNaN(ph) || Number.isNaN(waterLevel)) return;
 
     lastFirebaseReadingTimestamp = remoteTs;
     lastEsp32SeenAt = Date.now();
@@ -563,7 +572,7 @@ setInterval(async () => {
       Number(ph.toFixed(2)),
       Number(turbidity.toFixed(1)),
       Number(Number(remote.roomTemp ?? 30.0).toFixed(1)),
-      Number(Number(remote.waterLevel ?? 70.0).toFixed(1))
+      Number(waterLevel.toFixed(1))
     );
 
     db.prepare(`
@@ -576,7 +585,7 @@ setInterval(async () => {
       WHERE id = 1
     `).run(remote.ipAddress || null, remote.firmwareVersion || null, nowIso);
 
-    const alertsTriggered = await evaluateAndNotify({ temperature, ph, turbidity }, settings);
+    const alertsTriggered = await evaluateAndNotify({ temperature, ph, waterLevel }, settings);
     const state = getDashboardState();
     broadcast('STATE_UPDATE', state);
     if (alertsTriggered.length > 0) {
@@ -601,14 +610,14 @@ setInterval(async () => {
 
   const baseTemp = latest ? latest.temperature : 28.5;
   const basePh = latest ? latest.ph : 7.2;
-  const baseTurb = latest ? latest.turbidity : 45;
+  const baseLevel = latest ? latest.water_level : 70.0;
   const baseRoom = latest ? latest.room_temp : 30.1;
 
   // Gentle realistic bioflok sensor drift (no wild random jumps)
   const t = Date.now() / 60000;
   const nextTemp = Number(Math.max(26.8, Math.min(30.5, baseTemp + Math.sin(t) * 0.12)).toFixed(1));
   const nextPh = Number(Math.max(6.8, Math.min(7.5, basePh + Math.cos(t * 0.8) * 0.04)).toFixed(1));
-  const nextTurb = Number(Math.max(38, Math.min(52, baseTurb + Math.sin(t * 1.3) * 0.8)).toFixed(0));
+  const nextLevel = Number(Math.max(64, Math.min(76, baseLevel + Math.sin(t * 1.1) * 0.4)).toFixed(1));
   const nextRoom = Number(Math.max(28.5, Math.min(31.8, baseRoom + Math.sin(t * 0.5) * 0.08)).toFixed(1));
 
   const nowIso = new Date().toISOString();
@@ -616,11 +625,11 @@ setInterval(async () => {
 
   db.prepare(`
     INSERT INTO sensor_readings (recorded_at, temperature, ph, turbidity, room_temp, water_level, source)
-    VALUES (?, ?, ?, ?, ?, 70.0, 'simulation')
-  `).run(nowIso, nextTemp, nextPh, nextTurb, nextRoom);
+    VALUES (?, ?, ?, 0, ?, ?, 'simulation')
+  `).run(nowIso, nextTemp, nextPh, nextRoom, nextLevel);
 
   const alertsTriggered = await evaluateAndNotify(
-    { temperature: nextTemp, ph: nextPh, turbidity: nextTurb },
+    { temperature: nextTemp, ph: nextPh, waterLevel: nextLevel },
     settings
   );
 
