@@ -141,17 +141,17 @@ export default function PengaturanPage({ showToast, onRefreshState }) {
 
   return (
     <div className="space-y-4 relative z-10">
-      <form onSubmit={handleSave} className="dashboard-card rounded-[16px] p-5 sm:p-6 space-y-6">
+      <form onSubmit={handleSave} className="dashboard-card rounded-[16px] p-4 sm:p-6 space-y-5 sm:space-y-6">
         {/* Header matching Image 1: 5. Halaman Pengaturan */}
         <div className="flex items-center gap-2.5 pb-3 border-b border-[#eaf1fa]">
-          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#1677ff] flex items-center justify-center">
+          <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#1677ff] flex items-center justify-center shrink-0">
             <Settings className="w-4.5 h-4.5" />
           </span>
           <div>
-            <h2 className="text-[17px] font-extrabold text-[#0f2755] leading-tight">
+            <h2 className="text-[16px] sm:text-[17px] font-extrabold text-[#0f2755] leading-tight">
               Pengaturan Sistem
             </h2>
-            <p className="text-[12px] text-[#64748b]">
+            <p className="text-[11.5px] sm:text-[12px] text-[#64748b]">
               Atur notifikasi peringatan, batas kualitas air, dan informasi perangkat ESP32
             </p>
           </div>
@@ -217,7 +217,7 @@ export default function PengaturanPage({ showToast, onRefreshState }) {
               </div>
 
               {form.whatsappNotifications && (
-                <div className="pt-2 flex items-center justify-between gap-2 border-t border-[#e4effb]">
+                <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#e4effb]">
                   <span className="text-[12px] text-[#5c7295]">
                     Status Gateway:{' '}
                     <strong className="text-emerald-600">
@@ -345,28 +345,28 @@ export default function PengaturanPage({ showToast, onRefreshState }) {
                 </div>
 
                 <div className="space-y-2.5 text-[13px]">
-                  <div className="grid grid-cols-12 items-center">
-                    <span className="col-span-5 text-[#5c7295] font-medium">Nama Perangkat</span>
-                    <span className="col-span-7 font-bold text-[#0f2755]">
-                      : {form.deviceName}
+                  <div className="flex flex-col sm:grid sm:grid-cols-12 sm:items-center gap-0.5">
+                    <span className="sm:col-span-5 text-[#5c7295] font-medium">Nama Perangkat</span>
+                    <span className="sm:col-span-7 font-bold text-[#0f2755] break-words">
+                      <span className="hidden sm:inline">: </span>{form.deviceName}
                     </span>
                   </div>
-                  <div className="grid grid-cols-12 items-center">
-                    <span className="col-span-5 text-[#5c7295] font-medium">Versi Firmware</span>
-                    <span className="col-span-7 font-bold text-[#0f2755]">
-                      : {form.firmwareVersion}
+                  <div className="flex flex-col sm:grid sm:grid-cols-12 sm:items-center gap-0.5">
+                    <span className="sm:col-span-5 text-[#5c7295] font-medium">Versi Firmware</span>
+                    <span className="sm:col-span-7 font-bold text-[#0f2755]">
+                      <span className="hidden sm:inline">: </span>{form.firmwareVersion}
                     </span>
                   </div>
-                  <div className="grid grid-cols-12 items-center">
-                    <span className="col-span-5 text-[#5c7295] font-medium">IP Address</span>
-                    <span className="col-span-7 font-bold text-[#0f2755] tabular-nums">
-                      : {form.ipAddress}
+                  <div className="flex flex-col sm:grid sm:grid-cols-12 sm:items-center gap-0.5">
+                    <span className="sm:col-span-5 text-[#5c7295] font-medium">IP Address</span>
+                    <span className="sm:col-span-7 font-bold text-[#0f2755] tabular-nums">
+                      <span className="hidden sm:inline">: </span>{form.ipAddress}
                     </span>
                   </div>
-                  <div className="grid grid-cols-12 items-center">
-                    <span className="col-span-5 text-[#5c7295] font-medium">Terakhir Update</span>
-                    <span className="col-span-7 font-bold text-[#0f2755] tabular-nums">
-                      : {formattedLastUpdate}
+                  <div className="flex flex-col sm:grid sm:grid-cols-12 sm:items-center gap-0.5">
+                    <span className="sm:col-span-5 text-[#5c7295] font-medium">Terakhir Update</span>
+                    <span className="sm:col-span-7 font-bold text-[#0f2755] tabular-nums">
+                      <span className="hidden sm:inline">: </span>{formattedLastUpdate}
                     </span>
                   </div>
                 </div>
@@ -421,7 +421,7 @@ export default function PengaturanPage({ showToast, onRefreshState }) {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#1677ff] hover:bg-[#0d63e5] disabled:opacity-50 text-white text-[13.5px] font-bold shadow-md transition-colors"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#1677ff] hover:bg-[#0d63e5] disabled:opacity-50 text-white text-[13.5px] font-bold shadow-md transition-colors"
               >
                 <Save className="w-4 h-4" />
                 <span>{saving ? 'Menyimpan...' : 'Simpan Pengaturan'}</span>
@@ -439,7 +439,7 @@ export default function PengaturanPage({ showToast, onRefreshState }) {
             <h3>Riwayat Notifikasi Peringatan Terbaru</h3>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-[12.5px] text-left">
+            <table className="w-full text-[12px] sm:text-[12.5px] text-left whitespace-nowrap">
               <thead>
                 <tr className="bg-[#f3f7fd] text-[#475569] border-y border-[#e2ebf7]">
                   <th className="py-2 px-3 font-semibold">Waktu</th>

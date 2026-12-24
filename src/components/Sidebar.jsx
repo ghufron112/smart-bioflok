@@ -31,6 +31,19 @@ export default function Sidebar({ activePage, onNavigate, connection, isOpen, on
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose]);
+
   const dateStr = now.toLocaleDateString('id-ID', {
     day: '2-digit',
     month: 'short',
@@ -51,16 +64,17 @@ export default function Sidebar({ activePage, onNavigate, connection, isOpen, on
 
   return (
     <>
-      {/* Mobile backdrop */}
+      {/* Mobile & Tablet backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-sm lg:hidden"
           onClick={onClose}
+          aria-hidden="true"
         />
       )}
 
       <aside
-        className={`sidebar-navy fixed lg:static inset-y-0 left-0 z-40 w-[228px] shrink-0 flex flex-col text-white relative overflow-hidden transition-transform duration-200 ease-out ${
+        className={`sidebar-navy fixed inset-y-0 left-0 z-40 w-[248px] sm:w-[240px] lg:w-[228px] flex flex-col text-white overflow-hidden shadow-2xl lg:shadow-none transition-transform duration-200 ease-out ${
           isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >

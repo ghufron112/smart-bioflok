@@ -168,24 +168,24 @@ export function CombinedSensorChart({ history = [], height = 220, maxY = 100 }) 
   );
 
   return (
-    <div>
+    <div className="w-full min-w-0">
       {/* Custom centered legend exactly like reference */}
-      <div className="flex flex-wrap items-center justify-center gap-5 mb-2 text-[12.5px] font-medium text-[#334155]">
+      <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5 mb-2 text-[11.5px] sm:text-[12.5px] font-medium text-[#334155]">
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#2563eb]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[#2563eb] shrink-0" />
           <span>Suhu (°C)</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#22c55e]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[#22c55e] shrink-0" />
           <span>pH</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#f59e0b]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[#f59e0b] shrink-0" />
           <span>Ketinggian Air (cm)</span>
         </div>
       </div>
 
-      <div style={{ height }}>
+      <div className="relative w-full" style={{ height }}>
         <Line data={chartData} options={options} />
       </div>
     </div>
@@ -278,7 +278,7 @@ export function SingleSensorChart({
   );
 
   return (
-    <div style={{ height }}>
+    <div className="relative w-full" style={{ height }}>
       <Line data={chartData} options={options} />
     </div>
   );

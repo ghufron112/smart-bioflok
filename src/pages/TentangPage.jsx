@@ -5,7 +5,7 @@ import { BioflokLogo } from '../components/Icons';
 export default function TentangPage() {
   return (
     <div className="space-y-4 relative z-10">
-      <div className="dashboard-card rounded-[16px] p-5 sm:p-6 space-y-6">
+      <div className="dashboard-card rounded-[16px] p-4 sm:p-6 space-y-5 sm:space-y-6">
         {/* Header Hero */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pb-5 border-b border-[#eaf1fa]">
           <div className="w-16 h-16 rounded-2xl bg-[#0b2458] flex items-center justify-center shrink-0 shadow-md">
@@ -45,23 +45,23 @@ export default function TentangPage() {
               <h3>Perangkat Keras (Hardware)</h3>
             </div>
             <div className="space-y-2.5 text-[13px] text-[#334155]">
-              <div className="flex justify-between py-1.5 border-b border-[#e3eefb]">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 py-1.5 border-b border-[#e3eefb]">
                 <span className="text-[#5c7295]">Mikrokontroler Utama</span>
-                <span className="font-bold text-[#0f2755]">ESP32 DevKit V1 (WiFi)</span>
+                <span className="font-bold text-[#0f2755] sm:text-right">ESP32 DevKit V1 (WiFi)</span>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-[#e3eefb]">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 py-1.5 border-b border-[#e3eefb]">
                 <span className="text-[#5c7295]">Aktuator Pompa</span>
-                <span className="font-bold text-[#0f2755]">Relay 2-Channel (Pengurasan &amp; Pengisian)</span>
+                <span className="font-bold text-[#0f2755] sm:text-right">Relay 2-Channel (Pengurasan &amp; Pengisian)</span>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-[#e3eefb]">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 py-1.5 border-b border-[#e3eefb]">
                 <span className="text-[#5c7295]">Sistem Pengaman</span>
-                <span className="font-bold text-emerald-600 flex items-center gap-1">
-                  <ShieldCheck className="w-4 h-4" /> Interlock Hardware &amp; Software
+                <span className="font-bold text-emerald-600 flex items-center gap-1 sm:justify-end">
+                  <ShieldCheck className="w-4 h-4 shrink-0" /> Interlock Hardware &amp; Software
                 </span>
               </div>
-              <div className="flex justify-between py-1.5">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 py-1.5">
                 <span className="text-[#5c7295]">Komunikasi Data</span>
-                <span className="font-bold text-[#0f2755]">Firebase Realtime DB &amp; WebSocket</span>
+                <span className="font-bold text-[#0f2755] sm:text-right">Firebase Realtime DB &amp; WebSocket</span>
               </div>
             </div>
           </div>

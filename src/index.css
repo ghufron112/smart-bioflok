@@ -3,11 +3,18 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
     background: linear-gradient(180deg, #edf3fc 0%, #f3f7fd 55%, #e8f1fc 100%);
     color: #0f2755;
     min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: clip;
   }
 }
 
@@ -73,4 +80,44 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: #9fb7d8;
+}
+
+/* Cylindrical water tank wave & bubble animations */
+@keyframes tankWave {
+  0%, 100% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes tankBubble {
+  0% {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+}
+
+.tank-wave-anim {
+  animation: tankWave 3.6s ease-in-out infinite;
+}
+
+.tank-bubble-1 {
+  animation: tankBubble 3.2s ease-in-out infinite;
+}
+
+.tank-bubble-2 {
+  animation: tankBubble 4.1s ease-in-out 0.8s infinite;
+}
+
+.tank-bubble-3 {
+  animation: tankBubble 2.9s ease-in-out 1.4s infinite;
 }

@@ -75,8 +75,8 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex bg-gradient-to-b from-[#edf3fc] via-[#f4f8fe] to-[#e9f2fc] text-[#0f2755] relative overflow-x-hidden">
-      {/* Permanent Left Navy Sidebar */}
+    <div className="min-h-screen min-h-[100dvh] flex bg-gradient-to-b from-[#edf3fc] via-[#f4f8fe] to-[#e9f2fc] text-[#0f2755] relative overflow-x-clip">
+      {/* Responsive Left Navy Sidebar (Drawer on mobile/tablet, sticky on desktop) */}
       <Sidebar
         activePage={activePage}
         onNavigate={setActivePage}
@@ -86,14 +86,14 @@ export default function App() {
       />
 
       {/* Right Main Area */}
-      <div className="flex-1 flex flex-col min-w-0 relative">
+      <div className="flex-1 flex flex-col min-w-0 w-full relative lg:pl-[228px]">
         <Header
           connection={state.connection}
           onToggleSidebar={() => setSidebarOpen((v) => !v)}
           onNavigate={setActivePage}
         />
 
-        <main className="flex-1 p-4 sm:p-5 lg:p-6 max-w-[1440px] w-full mx-auto pb-10">
+        <main className="flex-1 p-3 sm:p-5 lg:p-6 max-w-[1440px] w-full mx-auto pb-8 sm:pb-10">
           {renderPage()}
         </main>
 
@@ -105,7 +105,7 @@ export default function App() {
       {toast && (
         <div
           key={toast.id}
-          className={`fixed bottom-5 right-5 z-50 max-w-md rounded-xl px-4 py-3 shadow-xl border flex items-center gap-2.5 text-[13px] font-semibold animate-bounce-once ${
+          className={`fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-50 sm:max-w-md rounded-xl px-4 py-3 shadow-xl border flex items-center gap-2.5 text-[13px] font-semibold animate-bounce-once ${
             toast.type === 'error'
               ? 'bg-rose-600 text-white border-rose-500'
               : toast.type === 'warning'

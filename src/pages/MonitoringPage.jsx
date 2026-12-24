@@ -1,7 +1,8 @@
 import React from 'react';
 import { Thermometer, Waves, Clock, Activity } from 'lucide-react';
-import { PhDropletIcon, WaterLevelOrangeIcon } from '../components/Icons';
+import { PhDropletIcon } from '../components/Icons';
 import { SingleSensorChart } from '../components/SensorCharts';
+import { WaterTankCylinder } from '../components/WaterTankGauge';
 import { formatUptime } from '../hooks/useBioflokData';
 
 const PERIODS = [
@@ -12,29 +13,29 @@ const PERIODS = [
 ];
 
 export default function MonitoringPage({ state, history, range, onRangeChange }) {
-  const { latest, condition, uptimeSeconds, connection } = state;
+  const { latest, condition, uptimeSeconds, connection, pumps } = state;
   const isNormal = condition?.status === 'Normal';
 
   return (
     <div className="space-y-4 relative z-10">
-      <div className="dashboard-card rounded-[16px] p-5 sm:p-6 space-y-5">
+      <div className="dashboard-card rounded-[16px] p-4 sm:p-6 space-y-5">
         {/* Top bar matching Image 1: Monitoring Sensor + 1 Jam / 6 Jam / 12 Jam / 24 Jam */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#eaf1fa]">
           <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#1677ff] flex items-center justify-center">
+            <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#1677ff] flex items-center justify-center shrink-0">
               <Activity className="w-4.5 h-4.5" />
             </span>
             <div>
-              <h2 className="text-[17px] font-extrabold text-[#0f2755] leading-tight">
+              <h2 className="text-[16px] sm:text-[17px] font-extrabold text-[#0f2755] leading-tight">
                 Monitoring Sensor
               </h2>
-              <p className="text-[12px] text-[#64748b]">
+              <p className="text-[11.5px] sm:text-[12px] text-[#64748b]">
                 Detail pembacaan dan grafik real-time masing-masing sensor air
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1 bg-[#f1f6fd] p-1 rounded-full border border-[#e0ebf9]">
+          <div className="flex items-center gap-1 bg-[#f1f6fd] p-1 rounded-full border border-[#e0ebf9] w-full sm:w-auto justify-between sm:justify-start">
             {PERIODS.map((p) => {
               const active = range === p.id;
               return (
@@ -42,7 +43,7 @@ export default function MonitoringPage({ state, history, range, onRangeChange })
                   key={p.id}
                   type="button"
                   onClick={() => onRangeChange(p.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold transition-all ${
+                  className={`flex-1 sm:flex-none px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11.5px] sm:text-[12px] font-semibold transition-all whitespace-nowrap ${
                     active
                       ? 'bg-[#1677ff] text-white shadow-xs'
                       : 'text-[#475569] hover:text-[#0f2755] hover:bg-white/70'
@@ -56,7 +57,7 @@ export default function MonitoringPage({ state, history, range, onRangeChange })
         </div>
 
         {/* 3 Separate Sensor Detail Cards matching Image 1 */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {/* 1. Suhu Air */}
           <div className="rounded-2xl bg-[#f7fbff] border border-[#dceafa] p-4 flex flex-col justify-between">
             <div className="flex items-center gap-3 mb-3">
@@ -109,17 +110,19 @@ export default function MonitoringPage({ state, history, range, onRangeChange })
             />
           </div>
 
-          {/* 3. Ketinggian Air (cm) - HC-SR04 */}
-          <div className="rounded-2xl bg-[#fffaf4] border border-[#fde4c8] p-4 flex flex-col justify-between">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-11 h-11 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center shrink-0">
-                <WaterLevelOrangeIcon className="w-8 h-8" />
+          {/* 3. Volume & Ketinggian Air (Tabung 3D + Grafik) - HC-SR04 */}
+          <div className="md:col-span-2 xl:col-span-1 rounded-2xl bg-[#f5faff] border border-[#d6e8fb] p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div className="text-[12.5px] font-semibold text-[#475569] mb-2">
+                Volume Air Kolam (Tabung HC-SR04)
               </div>
-              <div>
-                <div className="text-[12.5px] font-semibold text-[#475569]">Ketinggian Air (cm)</div>
-                <div className="text-[24px] font-extrabold text-[#0f2755] leading-tight">
-                  {Number(latest.waterLevel).toFixed(1)} cm
-                </div>
+              <div className="rounded-xl bg-white/85 border border-[#e0eefc] p-3 flex items-center justify-center">
+                <WaterTankCylinder
+                  waterLevel={latest.waterLevel}
+                  isFilling={pumps?.fillPump}
+                  isDraining={pumps?.drainPump}
+                  compact
+                />
               </div>
             </div>
             <SingleSensorChart
@@ -131,13 +134,13 @@ export default function MonitoringPage({ state, history, range, onRangeChange })
               minY={0}
               maxY={100}
               stepSize={25}
-              height={185}
+              height={130}
             />
           </div>
         </div>
 
         {/* Bottom 3 Info Cards matching Image 1 */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-1">
           <div className="rounded-xl bg-[#f3f8fe] border border-[#dce9f8] px-4 py-3.5 flex items-center gap-3.5">
             <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
               <Waves className="w-5 h-5" />

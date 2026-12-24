@@ -17,8 +17,6 @@ import {
 import {
   WaterDropletIcon,
   PhDropletIcon,
-  WaterLevelPurpleIcon,
-  WaterLevelOrangeIcon,
   WifiSignalIcon,
   DrainPumpIcon,
   FillPumpIcon,
@@ -26,6 +24,11 @@ import {
 } from '../components/Icons';
 import PumpToggle from '../components/PumpToggle';
 import { CombinedSensorChart } from '../components/SensorCharts';
+import {
+  MiniWaterTankIcon,
+  WaterTankCylinder,
+  calcWaterVolumePercent,
+} from '../components/WaterTankGauge';
 import { formatTimeHM, formatTimeHMS, formatUptime } from '../hooks/useBioflokData';
 
 const PERIODS = [
@@ -51,6 +54,7 @@ export default function DashboardPage({
   const phSpark = history.slice(-12).map((h) => h.ph);
   const levelSpark = history.slice(-12).map((h) => h.waterLevel);
   const levelDelta = deltas?.waterLevel ?? 0;
+  const waterPercent = calcWaterVolumePercent(latest.waterLevel);
 
   const isOnline = connection?.online ?? true;
   const isNormal = condition?.status === 'Normal';
@@ -58,7 +62,7 @@ export default function DashboardPage({
   return (
     <div className="space-y-4 relative z-10">
       {/* ==================== ROW 1: 4 METRIC SUMMARY CARDS ==================== */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         {/* Card 1: Suhu Air */}
         <div className="card-suhu rounded-[14px] px-4 py-3.5 shadow-card flex items-center justify-between gap-2 transition-shadow hover:shadow-card-hover">
           <div className="flex items-center gap-3 min-w-0">
@@ -105,14 +109,17 @@ export default function DashboardPage({
           <SparklineSvg data={phSpark} color="#22c55e" className="w-16 h-9 shrink-0" />
         </div>
 
-        {/* Card 3: Ketinggian Air (HC-SR04) */}
+        {/* Card 3: Volume Air (HC-SR04) */}
         <div className="card-turbidity rounded-[14px] px-4 py-3.5 shadow-card flex items-center justify-between gap-2 transition-shadow hover:shadow-card-hover">
           <div className="flex items-center gap-3 min-w-0">
-            <WaterLevelPurpleIcon className="w-11 h-11 shrink-0 drop-shadow-xs" />
+            <MiniWaterTankIcon waterLevel={latest.waterLevel} className="w-11 h-12 shrink-0 drop-shadow-xs" />
             <div className="min-w-0">
-              <div className="text-[12.5px] font-semibold text-[#4c348c]">Ketinggian Air</div>
-              <div className="text-[23px] font-extrabold text-[#0f2755] leading-tight tracking-tight">
-                {Number(latest.waterLevel).toFixed(1)} cm
+              <div className="text-[12.5px] font-semibold text-[#4c348c]">Volume Air</div>
+              <div className="text-[23px] font-extrabold text-[#0f2755] leading-tight tracking-tight flex items-baseline gap-1.5">
+                <span>{waterPercent}%</span>
+                <span className="text-[12px] font-semibold text-[#5b4799]">
+                  ({Number(latest.waterLevel).toFixed(0)} cm)
+                </span>
               </div>
               <div
                 className={`text-[11.5px] font-semibold mt-0.5 flex items-center gap-1 ${
@@ -168,7 +175,7 @@ export default function DashboardPage({
             </div>
 
             {/* Period selector pills: 1 Jam, 6 Jam, 12 Jam, 24 Jam */}
-            <div className="flex items-center gap-1 bg-[#f1f6fd] p-1 rounded-full border border-[#e0ebf9]">
+            <div className="flex items-center gap-1 bg-[#f1f6fd] p-1 rounded-full border border-[#e0ebf9] w-full sm:w-auto justify-between sm:justify-start">
               {PERIODS.map((p) => {
                 const active = range === p.id;
                 return (
@@ -176,7 +183,7 @@ export default function DashboardPage({
                     key={p.id}
                     type="button"
                     onClick={() => onRangeChange(p.id)}
-                    className={`px-3 py-1 rounded-full text-[12px] font-semibold transition-all ${
+                    className={`flex-1 sm:flex-none px-2.5 sm:px-3 py-1 rounded-full text-[11.5px] sm:text-[12px] font-semibold transition-all whitespace-nowrap ${
                       active
                         ? 'bg-[#1677ff] text-white shadow-xs'
                         : 'text-[#475569] hover:text-[#0f2755] hover:bg-white/70'
@@ -204,7 +211,7 @@ export default function DashboardPage({
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 flex-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
             {/* Pompa Pengurasan */}
             <div className="pump-subcard rounded-xl p-3.5 flex flex-col items-center justify-between text-center">
               <div className="flex flex-col items-center">
@@ -308,9 +315,11 @@ export default function DashboardPage({
                 <span className="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
                   <Waves className="w-4 h-4" />
                 </span>
-                <span>Ketinggian Air</span>
+                <span>Volume Air</span>
               </div>
-              <span className="font-bold text-[#0f2755]">± {Math.round(latest.waterLevel)} cm</span>
+              <span className="font-bold text-[#0f2755]">
+                {waterPercent}% (± {Math.round(latest.waterLevel)} cm)
+              </span>
             </div>
 
             <div className="py-2.5 flex items-center justify-between gap-2">
@@ -335,12 +344,12 @@ export default function DashboardPage({
           </div>
         </div>
 
-        {/* Card 2: Data Terbaru Sensor */}
-        <div className="lg:col-span-4 dashboard-card rounded-[14px] p-4 sm:p-5 flex flex-col">
-          <div className="flex items-center justify-between gap-2 mb-3.5">
+        {/* Card 2: Volume Air Tabung & Data Terbaru Sensor */}
+        <div className="lg:col-span-4 dashboard-card rounded-[14px] p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <BarChart3 className="w-4.5 h-4.5 text-[#1677ff]" />
-              <h3 className="text-[15px] font-bold text-[#0f2755]">Data Terbaru Sensor</h3>
+              <h3 className="text-[15px] font-bold text-[#0f2755]">Volume Air &amp; Sensor</h3>
             </div>
             <button
               type="button"
@@ -349,35 +358,39 @@ export default function DashboardPage({
               title="Muat ulang data sensor"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              <span className="tabular-nums">Update: {formatTimeHMS(latest.recordedAt)}</span>
+              <span className="tabular-nums">{formatTimeHMS(latest.recordedAt)}</span>
             </button>
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5 flex-1">
-            {/* Suhu mini card */}
-            <div className="rounded-xl bg-[#eef6ff] border border-[#d6e8ff] p-3 flex flex-col items-center justify-center text-center">
-              <WaterDropletIcon className="w-9 h-9 mb-1.5" />
-              <div className="text-[12px] font-semibold text-[#1d4ed8]">Suhu</div>
-              <div className="text-[17px] font-extrabold text-[#0f2755] mt-0.5 leading-tight">
-                {latest.temperature.toFixed(1)} °C
+          {/* 3D Cylindrical Water Tank Visual */}
+          <div className="rounded-xl bg-gradient-to-br from-[#f3f8ff] via-[#f8fbff] to-[#eef6ff] border border-[#dceafa] px-3 py-2.5 flex items-center justify-center">
+            <WaterTankCylinder
+              waterLevel={latest.waterLevel}
+              isFilling={pumps.fillPump}
+              isDraining={pumps.drainPump}
+              compact
+            />
+          </div>
+
+          {/* Quick Suhu & pH mini strip */}
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="rounded-xl bg-[#eef6ff] border border-[#d6e8ff] px-3 py-2 flex items-center gap-2.5 min-w-0">
+              <WaterDropletIcon className="w-7 h-7 shrink-0" />
+              <div className="min-w-0">
+                <div className="text-[11px] font-semibold text-[#1d4ed8]">Suhu Air</div>
+                <div className="text-[15px] font-extrabold text-[#0f2755] leading-tight whitespace-nowrap">
+                  {latest.temperature.toFixed(1)} °C
+                </div>
               </div>
             </div>
 
-            {/* pH mini card */}
-            <div className="rounded-xl bg-[#eefaf5] border border-[#d2f1e2] p-3 flex flex-col items-center justify-center text-center">
-              <PhDropletIcon className="w-9 h-9 mb-1.5" />
-              <div className="text-[12px] font-semibold text-[#0284c7]">pH</div>
-              <div className="text-[17px] font-extrabold text-[#0f2755] mt-0.5 leading-tight">
-                {latest.ph.toFixed(1)}
-              </div>
-            </div>
-
-            {/* Ketinggian Air mini card */}
-            <div className="rounded-xl bg-[#fff7ed] border border-[#fed7aa] p-3 flex flex-col items-center justify-center text-center">
-              <WaterLevelOrangeIcon className="w-9 h-9 mb-1.5" />
-              <div className="text-[12px] font-semibold text-[#c2410c]">Tinggi Air</div>
-              <div className="text-[17px] font-extrabold text-[#0f2755] mt-0.5 leading-tight">
-                {Number(latest.waterLevel).toFixed(1)} cm
+            <div className="rounded-xl bg-[#eefaf5] border border-[#d2f1e2] px-3 py-2 flex items-center gap-2.5 min-w-0">
+              <PhDropletIcon className="w-7 h-7 shrink-0" />
+              <div className="min-w-0">
+                <div className="text-[11px] font-semibold text-[#0284c7]">pH Air</div>
+                <div className="text-[15px] font-extrabold text-[#0f2755] leading-tight whitespace-nowrap">
+                  {latest.ph.toFixed(1)}
+                </div>
               </div>
             </div>
           </div>
@@ -400,8 +413,8 @@ export default function DashboardPage({
             </button>
           </div>
 
-          <div className="overflow-x-auto flex-1">
-            <table className="w-full text-[12.5px] text-left">
+          <div className="overflow-x-auto flex-1 -mx-1 px-1">
+            <table className="w-full text-[12px] sm:text-[12.5px] text-left whitespace-nowrap">
               <thead>
                 <tr className="bg-[#f3f7fd] text-[#475569] border-y border-[#e2ebf7]">
                   <th className="py-1.5 px-2 font-semibold">Waktu</th>

@@ -2,40 +2,41 @@ import React from 'react';
 import { ShieldCheck, Info, Settings2, Cpu } from 'lucide-react';
 import { DrainPumpIcon, FillPumpIcon } from '../components/Icons';
 import PumpToggle from '../components/PumpToggle';
+import { WaterTankCylinder } from '../components/WaterTankGauge';
 import { formatTimeHM } from '../hooks/useBioflokData';
 
 export default function KontrolPompaPage({ state, onTogglePump, loadingPump }) {
-  const { pumps, connection } = state;
+  const { pumps, connection, latest } = state;
 
   return (
     <div className="space-y-4 relative z-10">
-      <div className="dashboard-card rounded-[16px] p-5 sm:p-6 space-y-5">
+      <div className="dashboard-card rounded-[16px] p-4 sm:p-6 space-y-5">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#eaf1fa]">
           <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#1677ff] flex items-center justify-center">
+            <span className="w-8 h-8 rounded-lg bg-blue-50 text-[#1677ff] flex items-center justify-center shrink-0">
               <Settings2 className="w-4.5 h-4.5" />
             </span>
             <div>
-              <h2 className="text-[17px] font-extrabold text-[#0f2755] leading-tight">
+              <h2 className="text-[16px] sm:text-[17px] font-extrabold text-[#0f2755] leading-tight">
                 Kontrol Pompa
               </h2>
-              <p className="text-[12px] text-[#64748b]">
+              <p className="text-[11.5px] sm:text-[12px] text-[#64748b]">
                 Mengatur pompa pengurasan dan pengisian secara manual dengan pengaman interlock
               </p>
             </div>
           </div>
 
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-[#1677ff] text-[12px] font-semibold">
-            <Cpu className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-[#1677ff] text-[11.5px] sm:text-[12px] font-semibold">
+            <Cpu className="w-3.5 h-3.5 shrink-0" />
             <span>Mode Kontrol: MANUAL (ESP32 Relay)</span>
           </div>
         </div>
 
         {/* 3-Column Layout exactly matching Image 1: Pompa Pengurasan | Pompa Pengisian | Informasi Tambahan */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
           {/* A. Pompa Pengurasan */}
-          <div className="pump-subcard rounded-2xl p-6 flex flex-col items-center justify-between text-center min-h-[290px]">
+          <div className="pump-subcard rounded-2xl p-5 sm:p-6 flex flex-col items-center justify-between text-center min-h-[250px] sm:min-h-[290px]">
             <div className="flex flex-col items-center">
               <DrainPumpIcon active={pumps.drainPump} className="w-20 h-16 mb-3" />
               <h3 className="text-[17px] font-extrabold text-[#0f2755]">Pompa Pengurasan</h3>
@@ -73,7 +74,7 @@ export default function KontrolPompaPage({ state, onTogglePump, loadingPump }) {
           </div>
 
           {/* B. Pompa Pengisian */}
-          <div className="pump-subcard rounded-2xl p-6 flex flex-col items-center justify-between text-center min-h-[290px]">
+          <div className="pump-subcard rounded-2xl p-5 sm:p-6 flex flex-col items-center justify-between text-center min-h-[250px] sm:min-h-[290px]">
             <div className="flex flex-col items-center">
               <FillPumpIcon active={pumps.fillPump} className="w-20 h-16 mb-3" />
               <h3 className="text-[17px] font-extrabold text-[#0f2755]">Pompa Pengisian</h3>
@@ -111,11 +112,21 @@ export default function KontrolPompaPage({ state, onTogglePump, loadingPump }) {
           </div>
 
           {/* C. Informasi Tambahan (Interlock + Tips) matching Image 1 */}
-          <div className="rounded-2xl bg-[#f0f6fe] border border-[#d6e6fa] p-6 flex flex-col justify-between space-y-5">
+          <div className="md:col-span-2 xl:col-span-1 rounded-2xl bg-[#f0f6fe] border border-[#d6e6fa] p-5 sm:p-6 flex flex-col justify-between space-y-5">
             <div className="space-y-4">
               <h3 className="text-[16px] font-extrabold text-[#0f2755] pb-2 border-b border-[#dbe9fa]">
-                Informasi Tambahan
+                Volume Air &amp; Informasi
               </h3>
+
+              {/* Live 3D Cylindrical Water Tank */}
+              <div className="rounded-xl bg-white border border-[#d6e6fa] p-3.5 flex items-center justify-center shadow-xs">
+                <WaterTankCylinder
+                  waterLevel={latest?.waterLevel ?? 70}
+                  isFilling={pumps.fillPump}
+                  isDraining={pumps.drainPump}
+                  compact
+                />
+              </div>
 
               {/* Interlock Aktif box */}
               <div className="rounded-xl bg-white border border-[#d4ecde] p-4 flex items-start gap-3 shadow-xs">
