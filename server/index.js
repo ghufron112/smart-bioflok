@@ -148,6 +148,7 @@ function getDashboardState() {
     ph: 7.2,
     turbidity: 45,
     room_temp: 30.1,
+    air_humidity: 72.0,
     water_level: 70,
     recorded_at: new Date().toISOString(),
     source: 'simulation',
@@ -169,6 +170,7 @@ function getDashboardState() {
       ph: Number(latest.ph),
       turbidity: Number(latest.turbidity),
       roomTemp: Number(latest.room_temp),
+      airHumidity: Number(latest.air_humidity ?? 72.0),
       waterLevel: Number(latest.water_level),
       recordedAt: latest.recorded_at,
       source: latest.source,
@@ -177,6 +179,8 @@ function getDashboardState() {
       temperature: Number((latest.temperature - previous.temperature).toFixed(1)),
       ph: Number((latest.ph - previous.ph).toFixed(1)),
       waterLevel: Number((latest.water_level - previous.water_level).toFixed(1)),
+      roomTemp: Number((latest.room_temp - previous.room_temp).toFixed(1)),
+      airHumidity: Number(((latest.air_humidity ?? 72.0) - (previous.air_humidity ?? 72.0)).toFixed(1)),
       turbidity: Number((latest.turbidity - previous.turbidity).toFixed(1)),
     },
     connection: {
@@ -197,6 +201,8 @@ function getDashboardState() {
       temperature: Number(r.temperature),
       ph: Number(r.ph),
       waterLevel: Number(r.water_level),
+      roomTemp: Number(r.room_temp),
+      airHumidity: Number(r.air_humidity ?? 72.0),
       turbidity: Number(r.turbidity),
       source: r.source,
     })),
@@ -272,6 +278,7 @@ app.get('/api/history', (req, res) => {
       ph: Number(r.ph),
       turbidity: Number(r.turbidity),
       roomTemp: Number(r.room_temp),
+      airHumidity: Number(r.air_humidity ?? 72.0),
       waterLevel: Number(r.water_level),
       source: r.source,
     })),
@@ -333,7 +340,7 @@ app.post('/api/pumps', (req, res) => {
   });
 });
 
-// 4. ESP32 IoT Telemetry Endpoint (Real hardware integration: DHT22 + pH + HC-SR04)
+// 4. ESP32 IoT Telemetry Endpoint (Real hardware integration: DS18B20 + pH + HC-SR04 + DHT22 udara)
 app.post('/api/iot/telemetry', async (req, res) => {
   const {
     temperature,
@@ -341,6 +348,8 @@ app.post('/api/iot/telemetry', async (req, res) => {
     waterLevel,
     turbidity = 0,
     roomTemp = 30.0,
+    airHumidity,
+    humidity,
     ipAddress,
     firmwareVersion,
     deviceName,
@@ -356,19 +365,21 @@ app.post('/api/iot/telemetry', async (req, res) => {
     });
   }
 
+  const resolvedHumidity = Number(airHumidity ?? humidity ?? 72.0);
   const nowIso = new Date().toISOString();
   lastEsp32SeenAt = Date.now();
   lastReadingAt = Date.now();
 
   db.prepare(`
-    INSERT INTO sensor_readings (recorded_at, temperature, ph, turbidity, room_temp, water_level, source)
-    VALUES (?, ?, ?, ?, ?, ?, 'esp32')
+    INSERT INTO sensor_readings (recorded_at, temperature, ph, turbidity, room_temp, air_humidity, water_level, source)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 'esp32')
   `).run(
     nowIso,
     Number(temperature.toFixed(1)),
     Number(ph.toFixed(2)),
     Number(Number(turbidity).toFixed(1)),
     Number(Number(roomTemp).toFixed(1)),
+    Number(resolvedHumidity.toFixed(1)),
     Number(waterLevel.toFixed(1))
   );
 
@@ -563,15 +574,17 @@ setInterval(async () => {
     lastReadingAt = Date.now();
 
     const nowIso = new Date().toISOString();
+    const remoteHumidity = Number(remote.airHumidity ?? remote.humidity ?? 72.0);
     db.prepare(`
-      INSERT INTO sensor_readings (recorded_at, temperature, ph, turbidity, room_temp, water_level, source)
-      VALUES (?, ?, ?, ?, ?, ?, 'esp32')
+      INSERT INTO sensor_readings (recorded_at, temperature, ph, turbidity, room_temp, air_humidity, water_level, source)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 'esp32')
     `).run(
       nowIso,
       Number(temperature.toFixed(1)),
       Number(ph.toFixed(2)),
       Number(turbidity.toFixed(1)),
       Number(Number(remote.roomTemp ?? 30.0).toFixed(1)),
+      Number((Number.isNaN(remoteHumidity) ? 72.0 : remoteHumidity).toFixed(1)),
       Number(waterLevel.toFixed(1))
     );
 
@@ -612,6 +625,7 @@ setInterval(async () => {
   const basePh = latest ? latest.ph : 7.2;
   const baseLevel = latest ? latest.water_level : 70.0;
   const baseRoom = latest ? latest.room_temp : 30.1;
+  const baseHumidity = latest ? (latest.air_humidity ?? 72.0) : 72.0;
 
   // Gentle realistic bioflok sensor drift (no wild random jumps)
   const t = Date.now() / 60000;
@@ -619,14 +633,15 @@ setInterval(async () => {
   const nextPh = Number(Math.max(6.8, Math.min(7.5, basePh + Math.cos(t * 0.8) * 0.04)).toFixed(1));
   const nextLevel = Number(Math.max(64, Math.min(76, baseLevel + Math.sin(t * 1.1) * 0.4)).toFixed(1));
   const nextRoom = Number(Math.max(28.5, Math.min(31.8, baseRoom + Math.sin(t * 0.5) * 0.08)).toFixed(1));
+  const nextHumidity = Number(Math.max(65.0, Math.min(80.0, baseHumidity + Math.cos(t * 0.6) * 0.35)).toFixed(1));
 
   const nowIso = new Date().toISOString();
   lastReadingAt = Date.now();
 
   db.prepare(`
-    INSERT INTO sensor_readings (recorded_at, temperature, ph, turbidity, room_temp, water_level, source)
-    VALUES (?, ?, ?, 0, ?, ?, 'simulation')
-  `).run(nowIso, nextTemp, nextPh, nextRoom, nextLevel);
+    INSERT INTO sensor_readings (recorded_at, temperature, ph, turbidity, room_temp, air_humidity, water_level, source)
+    VALUES (?, ?, ?, 0, ?, ?, ?, 'simulation')
+  `).run(nowIso, nextTemp, nextPh, nextRoom, nextHumidity, nextLevel);
 
   const alertsTriggered = await evaluateAndNotify(
     { temperature: nextTemp, ph: nextPh, waterLevel: nextLevel },

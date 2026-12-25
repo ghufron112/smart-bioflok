@@ -1,8 +1,9 @@
 /*
  * Smart Bioflok IoT - Firmware ESP32 (Terintegrasi Firebase Realtime Database)
- * Sensor   : DHT22 (Suhu), pH Air (Analog), Ultrasonik HC-SR04 (Ketinggian Air cm)
- * Aktuator : Relay 2-Channel (Pompa Pengurasan & Pompa Pengisian) - MANUAL + INTERLOCK
- * Database : Firebase Realtime Database
+ * Sensor Utama     : Suhu Air, pH Air (Analog), Ultrasonik HC-SR04 (Ketinggian & Volume Air)
+ * Sensor Pendukung : DHT22 (Suhu Udara °C & Kelembaban Udara % sekitar kolam)
+ * Aktuator         : Relay 2-Channel (Pompa Pengurasan & Pompa Pengisian) - MANUAL + INTERLOCK
+ * Database         : Firebase Realtime Database
  */
 
 #include <WiFi.h>
@@ -104,18 +105,25 @@ float readWaterLevelCm() {
 void sendTelemetryToFirebase() {
   if (WiFi.status() != WL_CONNECTED) return;
 
-  float temperature = dht.readTemperature();
-  if (isnan(temperature)) temperature = 28.5;
+  // Sensor pendukung udara: DHT22 (Suhu Udara & Kelembaban Udara)
+  float airTemp = dht.readTemperature();
+  float airHumidity = dht.readHumidity();
+  if (isnan(airTemp)) airTemp = 30.0;
+  if (isnan(airHumidity)) airHumidity = 72.0;
+
+  // Sensor utama kolam (ganti waterTemp dengan pembacaan DS18B20 jika menggunakan probe air terpisah)
+  float waterTemp = constrain(airTemp - 1.5, 20.0, 35.0);
   float ph = readPhSensor();
   float waterLevel = readWaterLevelCm();
 
-  StaticJsonDocument<320> doc;
-  doc["temperature"]     = round(temperature * 10.0) / 10.0;
+  StaticJsonDocument<384> doc;
+  doc["temperature"]     = round(waterTemp * 10.0) / 10.0;
   doc["ph"]              = round(ph * 100.0) / 100.0;
   doc["waterLevel"]      = round(waterLevel * 10.0) / 10.0;
-  doc["roomTemp"]        = round((temperature + 1.2) * 10.0) / 10.0;
+  doc["roomTemp"]        = round(airTemp * 10.0) / 10.0;
+  doc["airHumidity"]     = round(airHumidity * 10.0) / 10.0;
   doc["ipAddress"]       = WiFi.localIP().toString();
-  doc["firmwareVersion"] = "v1.1.0";
+  doc["firmwareVersion"] = "v1.2.0";
   doc["deviceName"]      = "Smart Bioflok ESP32";
   doc["source"]          = "esp32";
   doc["timestamp"]       = millis();

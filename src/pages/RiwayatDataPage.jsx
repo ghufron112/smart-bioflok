@@ -62,12 +62,13 @@ export default function RiwayatDataPage({ showToast }) {
           `${Number(r.temperature).toFixed(1)} °C`,
           Number(r.ph).toFixed(1),
           `${Number(r.waterLevel).toFixed(1)} cm`,
+          `${Number(r.roomTemp ?? 30).toFixed(1)} °C / ${Number(r.airHumidity ?? 72).toFixed(0)}%`,
           r.source === 'esp32' ? 'ESP32' : 'Simulasi',
         ]);
 
       autoTable(doc, {
         startY: 36,
-        head: [['No', 'Waktu Pengambilan', 'Suhu Air', 'pH Air', 'Ketinggian Air', 'Sumber']],
+        head: [['No', 'Waktu Pengambilan', 'Suhu Air', 'pH Air', 'Tinggi Air', 'Udara (°C / %)', 'Sumber']],
         body: tableRows,
         theme: 'grid',
         headStyles: { fillColor: [22, 119, 255], textColor: 255, fontStyle: 'bold' },
@@ -162,13 +163,14 @@ export default function RiwayatDataPage({ showToast }) {
                     <th className="py-2.5 px-3 font-bold">Waktu</th>
                     <th className="py-2.5 px-2 font-bold text-center">Suhu (°C)</th>
                     <th className="py-2.5 px-2 font-bold text-center">pH</th>
-                    <th className="py-2.5 px-2 font-bold text-center">Tinggi Air (cm)</th>
+                    <th className="py-2.5 px-2 font-bold text-center">Tinggi (cm)</th>
+                    <th className="py-2.5 px-2 font-bold text-center">Udara (°C / %)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#eef3fa]">
                   {displayTable.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="py-8 text-center text-[#64748b]">
+                      <td colSpan={5} className="py-8 text-center text-[#64748b]">
                         Tidak ada data sensor pada rentang tanggal ini.
                       </td>
                     </tr>
@@ -186,6 +188,9 @@ export default function RiwayatDataPage({ showToast }) {
                         </td>
                         <td className="py-2 px-2 text-center font-semibold text-[#0f2755]">
                           {Number(row.waterLevel).toFixed(1)}
+                        </td>
+                        <td className="py-2 px-2 text-center font-medium text-[#475569] tabular-nums">
+                          {Number(row.roomTemp ?? 30).toFixed(1)}° / {Number(row.airHumidity ?? 72).toFixed(0)}%
                         </td>
                       </tr>
                     ))

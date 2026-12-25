@@ -19,6 +19,7 @@ db.exec(`
     ph REAL NOT NULL,
     turbidity REAL NOT NULL,
     room_temp REAL NOT NULL DEFAULT 30.1,
+    air_humidity REAL NOT NULL DEFAULT 72.0,
     water_level REAL NOT NULL DEFAULT 70.0,
     source TEXT NOT NULL DEFAULT 'simulation'
   );
@@ -72,7 +73,12 @@ db.exec(`
   );
 `);
 
-// Safe migration for existing SQLite databases to add Firebase columns
+// Safe migration for existing SQLite databases
+const readingColumns = db.prepare('PRAGMA table_info(sensor_readings)').all().map((c) => c.name);
+if (!readingColumns.includes('air_humidity')) {
+  db.exec('ALTER TABLE sensor_readings ADD COLUMN air_humidity REAL NOT NULL DEFAULT 72.0');
+}
+
 const settingsColumns = db.prepare('PRAGMA table_info(settings)').all().map((c) => c.name);
 if (!settingsColumns.includes('firebase_database_url')) {
   db.exec("ALTER TABLE settings ADD COLUMN firebase_database_url TEXT NOT NULL DEFAULT ''");
@@ -110,14 +116,15 @@ const readingCount = db.prepare('SELECT COUNT(*) as count FROM sensor_readings')
 if (readingCount === 0) {
   const now = Date.now();
   const insertStmt = db.prepare(`
-    INSERT INTO sensor_readings (recorded_at, temperature, ph, turbidity, room_temp, water_level, source)
-    VALUES (?, ?, ?, ?, ?, ?, 'simulation')
+    INSERT INTO sensor_readings (recorded_at, temperature, ph, turbidity, room_temp, air_humidity, water_level, source)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 'simulation')
   `);
 
   let temp = 28.1;
   let ph = 7.1;
   let turbidity = 43.0;
   let roomTemp = 29.8;
+  let airHumidity = 72.0;
 
   // Generate 24 hours of 5-minute interval data (288 points) with smooth realistic curves
   for (let i = 288; i >= 0; i--) {
@@ -127,6 +134,7 @@ if (readingCount === 0) {
     ph = Number(Math.max(6.8, Math.min(7.5, 7.15 + Math.sin(i / 22) * 0.14 + Math.cos(i / 9) * 0.05)).toFixed(1));
     turbidity = Number(Math.max(36, Math.min(52, 43.5 + Math.sin(i / 14) * 3.5 + Math.cos(i / 5) * 1.2)).toFixed(0));
     roomTemp = Number(Math.max(28.0, Math.min(32.0, 30.1 + Math.sin(i / 24) * 0.8)).toFixed(1));
+    airHumidity = Number(Math.max(64.0, Math.min(82.0, 72.5 + Math.cos(i / 20) * 3.5)).toFixed(1));
 
     // Match the clean reference baseline at the very latest point
     if (i === 0) {
@@ -134,14 +142,16 @@ if (readingCount === 0) {
       ph = 7.2;
       turbidity = 45;
       roomTemp = 30.1;
+      airHumidity = 72.0;
     } else if (i === 1) {
       temp = 28.3;
       ph = 7.1;
       turbidity = 46;
       roomTemp = 30.0;
+      airHumidity = 71.5;
     }
 
-    insertStmt.run(ts.toISOString(), temp, ph, turbidity, roomTemp, 70.0);
+    insertStmt.run(ts.toISOString(), temp, ph, turbidity, roomTemp, airHumidity, 70.0);
   }
 }
 

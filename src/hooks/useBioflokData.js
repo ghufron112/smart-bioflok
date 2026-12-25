@@ -6,11 +6,12 @@ const DEFAULT_STATE = {
     ph: 7.2,
     turbidity: 45,
     roomTemp: 30.1,
+    airHumidity: 72.0,
     waterLevel: 70,
     recordedAt: new Date().toISOString(),
     source: 'simulation',
   },
-  deltas: { temperature: 0.2, ph: 0.1, waterLevel: 0.5, turbidity: -1.0 },
+  deltas: { temperature: 0.2, ph: 0.1, waterLevel: 0.5, roomTemp: 0.1, airHumidity: 0.5, turbidity: -1.0 },
   connection: {
     online: true,
     esp32Connected: false,

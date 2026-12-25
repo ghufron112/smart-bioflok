@@ -11,6 +11,7 @@ import {
   Droplets,
   Waves,
   Thermometer,
+  Wind,
   Clock,
   Lightbulb,
 } from 'lucide-react';
@@ -324,12 +325,30 @@ export default function DashboardPage({
 
             <div className="py-2.5 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 text-[#334155] font-medium">
-                <span className="w-7 h-7 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center">
+                <span className="w-7 h-7 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
                   <Thermometer className="w-4 h-4" />
                 </span>
-                <span>Suhu Ruangan</span>
+                <div>
+                  <span className="block leading-tight">Suhu Udara</span>
+                  <span className="text-[10.5px] font-semibold text-[#64748b]">Sensor Pendukung</span>
+                </div>
               </div>
-              <span className="font-bold text-[#0f2755]">{latest.roomTemp.toFixed(1)} °C</span>
+              <span className="font-bold text-[#0f2755] tabular-nums">{latest.roomTemp.toFixed(1)} °C</span>
+            </div>
+
+            <div className="py-2.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 text-[#334155] font-medium">
+                <span className="w-7 h-7 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center shrink-0">
+                  <Wind className="w-4 h-4" />
+                </span>
+                <div>
+                  <span className="block leading-tight">Kelembaban Udara</span>
+                  <span className="text-[10.5px] font-semibold text-[#64748b]">Sensor Pendukung</span>
+                </div>
+              </div>
+              <span className="font-bold text-[#0f2755] tabular-nums">
+                {Number(latest.airHumidity ?? 72).toFixed(1)} %
+              </span>
             </div>
 
             <div className="py-2.5 flex items-center justify-between gap-2">

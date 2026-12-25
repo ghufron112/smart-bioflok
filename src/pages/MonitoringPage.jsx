@@ -1,5 +1,5 @@
 import React from 'react';
-import { Thermometer, Waves, Clock, Activity } from 'lucide-react';
+import { Thermometer, Waves, Clock, Activity, Wind, Droplets } from 'lucide-react';
 import { PhDropletIcon } from '../components/Icons';
 import { SingleSensorChart } from '../components/SensorCharts';
 import { WaterTankCylinder } from '../components/WaterTankGauge';
@@ -139,6 +139,92 @@ export default function MonitoringPage({ state, history, range, onRangeChange })
           </div>
         </div>
 
+        {/* Sensor Pendukung: Udara Lingkungan (DHT22) */}
+        <div className="pt-2 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="w-7 h-7 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center shrink-0">
+                <Wind className="w-4 h-4" />
+              </span>
+              <div>
+                <h3 className="text-[14.5px] font-extrabold text-[#0f2755] leading-tight">
+                  Sensor Udara Lingkungan
+                </h3>
+                <p className="text-[11.5px] text-[#64748b]">
+                  Pemantauan suhu dan kelembaban udara sekitar kolam bioflok
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-50 text-cyan-700 border border-cyan-200">
+              Sensor Pendukung
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Suhu Udara DHT22 */}
+            <div className="rounded-2xl bg-[#fff7f8] border border-[#fbdce2] p-4 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-rose-100/80 border border-rose-200 flex items-center justify-center text-rose-500 shrink-0">
+                    <Thermometer className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-[12px] font-semibold text-[#475569]">Suhu Udara (°C)</div>
+                    <div className="text-[23px] font-extrabold text-[#0f2755] leading-tight tabular-nums">
+                      {latest.roomTemp.toFixed(1)} °C
+                    </div>
+                  </div>
+                </div>
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-rose-600 border border-rose-200">
+                  Ambien
+                </span>
+              </div>
+              <SingleSensorChart
+                history={history}
+                dataKey="roomTemp"
+                label="Suhu Udara (°C)"
+                color="#f43f5e"
+                fillRgba="rgba(244, 63, 94, 0.16)"
+                minY={20}
+                maxY={40}
+                stepSize={5}
+                height={155}
+              />
+            </div>
+
+            {/* Kelembaban Udara DHT22 */}
+            <div className="rounded-2xl bg-[#f3fcfe] border border-[#cdeef6] p-4 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-cyan-100/80 border border-cyan-200 flex items-center justify-center text-cyan-600 shrink-0">
+                    <Droplets className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-[12px] font-semibold text-[#475569]">Kelembaban Udara (%)</div>
+                    <div className="text-[23px] font-extrabold text-[#0f2755] leading-tight tabular-nums">
+                      {Number(latest.airHumidity ?? 72).toFixed(1)} %
+                    </div>
+                  </div>
+                </div>
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-cyan-700 border border-cyan-200">
+                  RH %
+                </span>
+              </div>
+              <SingleSensorChart
+                history={history}
+                dataKey="airHumidity"
+                label="Kelembaban Udara (%)"
+                color="#06b6d4"
+                fillRgba="rgba(6, 182, 212, 0.18)"
+                minY={40}
+                maxY={100}
+                stepSize={15}
+                height={155}
+              />
+            </div>
+          </div>
+        </div>
+
         {/* Bottom 3 Info Cards matching Image 1 */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-1">
           <div className="rounded-xl bg-[#f3f8fe] border border-[#dce9f8] px-4 py-3.5 flex items-center gap-3.5">
@@ -162,13 +248,13 @@ export default function MonitoringPage({ state, history, range, onRangeChange })
           </div>
 
           <div className="rounded-xl bg-[#f3f8fe] border border-[#dce9f8] px-4 py-3.5 flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-500 flex items-center justify-center shrink-0">
-              <Thermometer className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-xl bg-cyan-100 text-cyan-600 flex items-center justify-center shrink-0">
+              <Wind className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-[12px] font-medium text-[#5c7295]">Suhu Ruangan</div>
-              <div className="text-[16px] font-extrabold text-[#0f2755]">
-                {latest.roomTemp.toFixed(1)} °C
+              <div className="text-[12px] font-medium text-[#5c7295]">Udara Sekitar</div>
+              <div className="text-[15.5px] font-extrabold text-[#0f2755] tabular-nums">
+                {latest.roomTemp.toFixed(1)} °C · {Number(latest.airHumidity ?? 72).toFixed(0)}%
               </div>
             </div>
           </div>

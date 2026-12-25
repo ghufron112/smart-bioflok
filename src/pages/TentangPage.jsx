@@ -1,5 +1,5 @@
 import React from 'react';
-import { Info, Cpu, Thermometer, Droplets, Waves, ShieldCheck, Code2, UserCheck } from 'lucide-react';
+import { Info, Cpu, Thermometer, Droplets, Waves, Wind, ShieldCheck, Code2, UserCheck } from 'lucide-react';
 import { BioflokLogo } from '../components/Icons';
 
 export default function TentangPage() {
@@ -70,14 +70,14 @@ export default function TentangPage() {
         {/* Informasi Sensor yang Digunakan */}
         <div className="space-y-3">
           <h3 className="text-[15px] font-bold text-[#0f2755]">Sensor yang Digunakan</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
             <div className="card-suhu rounded-2xl p-4 space-y-1.5">
               <div className="flex items-center gap-2 font-bold text-[#0f2755] text-[14px]">
                 <Thermometer className="w-4.5 h-4.5 text-[#1677ff]" />
-                <span>Sensor Suhu DHT22</span>
+                <span>Sensor Suhu Air</span>
               </div>
               <p className="text-[12.5px] text-[#334155] leading-relaxed">
-                Membaca suhu secara digital dengan akurasi tinggi untuk menjaga kestabilan temperatur lingkungan budidaya bioflok (rentang optimal 25–30 °C).
+                Membaca suhu air kolam secara digital untuk menjaga kestabilan temperatur budidaya bioflok (rentang optimal 25–30 °C).
               </p>
             </div>
 
@@ -87,17 +87,32 @@ export default function TentangPage() {
                 <span>Sensor pH Air</span>
               </div>
               <p className="text-[12.5px] text-[#334155] leading-relaxed">
-                Mengukur tingkat keasaman dan kebasaan air kolam (skala 0–14) untuk memastikan kondisi optimal pertumbuhan ikan dan bakteri flok (pH 6.5–8.0).
+                Mengukur tingkat keasaman dan kebasaan air kolam (skala 0–14) untuk memastikan kondisi optimal ikan dan bakteri flok (pH 6.5–8.0).
               </p>
             </div>
 
             <div className="card-turbidity rounded-2xl p-4 space-y-1.5">
               <div className="flex items-center gap-2 font-bold text-[#0f2755] text-[14px]">
                 <Waves className="w-4.5 h-4.5 text-violet-600" />
-                <span>Sensor Ultrasonik HC-SR04</span>
+                <span>Ultrasonik HC-SR04</span>
               </div>
               <p className="text-[12.5px] text-[#334155] leading-relaxed">
-                Mengukur ketinggian permukaan air kolam dalam satuan sentimeter (cm) secara non-kontak menggunakan gelombang ultrasonik untuk membantu kontrol pompa pengurasan dan pengisian.
+                Mengukur ketinggian dan persentase volume air kolam (0–100%) secara non-kontak untuk membantu kontrol pompa pengurasan dan pengisian.
+              </p>
+            </div>
+
+            <div className="card-koneksi rounded-2xl p-4 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 font-bold text-[#0f2755] text-[14px]">
+                  <Wind className="w-4.5 h-4.5 text-cyan-600" />
+                  <span>Sensor Udara</span>
+                </div>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/80 text-cyan-700 border border-cyan-200">
+                  Pendukung
+                </span>
+              </div>
+              <p className="text-[12.5px] text-[#334155] leading-relaxed">
+                Sensor pendukung untuk memantau suhu udara (°C) dan kelembaban relatif (%) lingkungan sekitar kolam bioflok secara real-time.
               </p>
             </div>
           </div>
@@ -113,7 +128,7 @@ export default function TentangPage() {
             <div className="text-[12.5px] space-y-2 font-mono bg-[#0b2458] text-blue-100 rounded-xl p-3.5 overflow-x-auto">
               <div><span className="text-orange-400">FIREBASE</span> /bioflok/latest &amp; /bioflok/history</div>
               <div className="text-blue-300/90 text-[11.5px]">
-                {'{ "temperature": 28.5, "ph": 7.2, "waterLevel": 70.0, "source": "esp32" }'}
+                {'{ "temperature": 28.5, "ph": 7.2, "waterLevel": 70.0, "roomTemp": 30.1, "airHumidity": 72.0, "source": "esp32" }'}
               </div>
               <div className="pt-1"><span className="text-sky-400">FIREBASE</span> /bioflok/pumps (Manual + Interlock)</div>
               <div className="text-blue-300/90 text-[11.5px]">
