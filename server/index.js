@@ -550,7 +550,7 @@ app.post('/api/simulation/toggle', (req, res) => {
 });
 
 // ==================== FIREBASE INBOUND LISTENER (ESP32 -> FIREBASE -> DASHBOARD) ====================
-setInterval(async () => {
+async function pollFirebaseLatestFromEsp32() {
   const settings = getSettings();
   const cfg = getFirebaseConfig(settings);
   if (!cfg.enabled) return;
@@ -581,11 +581,11 @@ setInterval(async () => {
     `).run(
       nowIso,
       Number(temperature.toFixed(1)),
-      Number(ph.toFixed(2)),
+      Number(ph.toFixed(1)),
       Number(turbidity.toFixed(1)),
       Number(Number(remote.roomTemp ?? 30.0).toFixed(1)),
       Number((Number.isNaN(remoteHumidity) ? 72.0 : remoteHumidity).toFixed(1)),
-      Number(waterLevel.toFixed(1))
+      Number(waterLevel.toFixed(0))
     );
 
     db.prepare(`
@@ -607,7 +607,10 @@ setInterval(async () => {
   } catch {
     firebaseConnected = false;
   }
-}, 3000);
+}
+
+setInterval(pollFirebaseLatestFromEsp32, 2000);
+setTimeout(pollFirebaseLatestFromEsp32, 1000);
 
 // ==================== DEV SIMULATION LOOP (ONLY WHEN NO ESP32 CONNECTED) ====================
 setInterval(async () => {
