@@ -4,6 +4,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { CombinedSensorChart, SingleSensorChart } from '../components/SensorCharts';
 import { formatTimeHMS } from '../hooks/useBioflokData';
+import { fbRestGet, isJsonResponse, normalizeFirebaseReading } from '../services/firebase';
 
 function getTodayDateInput() {
   const now = new Date();
@@ -26,10 +27,22 @@ export default function RiwayatDataPage({ showToast }) {
       const res = await fetch(
         `/api/history?startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}&limit=300`
       );
-      if (res.ok) {
+      if (isJsonResponse(res)) {
         const json = await res.json();
         setRecords(json.data || []);
+        return;
       }
+
+      // Fallback langsung ke Firebase Realtime Database (saat dibuka via Vercel)
+      const fbRaw = await fbRestGet('bioflok/history', 'orderBy="$key"&limitToLast=300');
+      const list = [];
+      if (fbRaw && typeof fbRaw === 'object') {
+        Object.entries(fbRaw).forEach(([key, val]) => {
+          const item = normalizeFirebaseReading(val, key);
+          if (item) list.push(item);
+        });
+      }
+      setRecords(list);
     } catch {
       showToast('Gagal memuat riwayat data sensor.', 'error');
     } finally {

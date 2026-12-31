@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   FlaskConical,
 } from 'lucide-react';
+import { fbRestGet, fbRestPut, isJsonResponse } from '../services/firebase';
 
 function MiniSwitch({ checked, onChange }) {
   return (
@@ -59,15 +60,36 @@ export default function PengaturanPage({ showToast, onRefreshState }) {
 
   const loadData = async () => {
     try {
-      const [sRes, aRes] = await Promise.all([fetch('/api/settings'), fetch('/api/alerts')]);
-      if (sRes.ok) {
+      const [sRes, aRes] = await Promise.all([
+        fetch('/api/settings').catch(() => null),
+        fetch('/api/alerts').catch(() => null),
+      ]);
+      if (sRes && isJsonResponse(sRes)) {
         const data = await sRes.json();
         setForm((prev) => ({ ...prev, ...data }));
+        if (aRes && isJsonResponse(aRes)) {
+          const aJson = await aRes.json();
+          setAlerts(aJson.data || []);
+        }
+        return;
       }
-      if (aRes.ok) {
-        const aJson = await aRes.json();
-        setAlerts(aJson.data || []);
-      }
+
+      // Fallback langsung ke Firebase (mode Vercel)
+      const [fbSettings, fbLatest] = await Promise.all([
+        fbRestGet('bioflok/settings').catch(() => null),
+        fbRestGet('bioflok/latest').catch(() => null),
+      ]);
+      setForm((prev) => ({
+        ...prev,
+        ...(fbSettings || {}),
+        deviceName: fbLatest?.deviceName || fbSettings?.deviceName || prev.deviceName,
+        firmwareVersion: fbLatest?.firmwareVersion || fbSettings?.firmwareVersion || prev.firmwareVersion,
+        ipAddress: fbLatest?.ipAddress || fbSettings?.ipAddress || prev.ipAddress,
+        lastDeviceUpdate: fbLatest?.recordedAt || prev.lastDeviceUpdate,
+        simulationMode: fbLatest?.source !== 'esp32',
+        firebaseConfigured: true,
+        firebaseConnected: true,
+      }));
     } catch {
       showToast('Gagal memuat pengaturan sistem.', 'error');
     }
@@ -80,31 +102,37 @@ export default function PengaturanPage({ showToast, onRefreshState }) {
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
+    const payload = {
+      emailNotifications: form.emailNotifications,
+      whatsappNotifications: form.whatsappNotifications,
+      tempMin: form.tempMin,
+      tempMax: form.tempMax,
+      phMin: form.phMin,
+      phMax: form.phMax,
+      waterLevelMin: form.waterLevelMin,
+      waterLevelMax: form.waterLevelMax,
+      simulationMode: form.simulationMode,
+    };
     try {
       const res = await fetch('/api/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          emailNotifications: form.emailNotifications,
-          whatsappNotifications: form.whatsappNotifications,
-          tempMin: form.tempMin,
-          tempMax: form.tempMax,
-          phMin: form.phMin,
-          phMax: form.phMax,
-          waterLevelMin: form.waterLevelMin,
-          waterLevelMax: form.waterLevelMax,
-          simulationMode: form.simulationMode,
-        }),
-      });
-      const data = await res.json();
-      if (res.ok) {
+        body: JSON.stringify(payload),
+      }).catch(() => null);
+
+      if (res && isJsonResponse(res)) {
+        const data = await res.json();
         showToast(data.message || 'Pengaturan berhasil disimpan.', 'success');
         onRefreshState();
-      } else {
-        showToast(data.error || 'Gagal menyimpan pengaturan.', 'error');
+        return;
       }
+
+      // Simpan langsung ke Firebase (mode Vercel)
+      await fbRestPut('bioflok/settings', payload);
+      showToast('Pengaturan berhasil disimpan ke Firebase.', 'success');
+      onRefreshState();
     } catch {
-      showToast('Tidak dapat terhubung ke server.', 'error');
+      showToast('Tidak dapat terhubung ke server maupun Firebase.', 'error');
     } finally {
       setSaving(false);
     }
